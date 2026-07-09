@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"D:/CCS/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe\" -I\"C:/TI/mspm0_sdk_2_10_00_04/source\" -I\"C:/Users/19355/workspace_ccstheia/study_1\" -I\"C:/Users/19355/workspace_ccstheia/study_1/Debug\" -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -c \"../empty.c\" -o \"empty_test.o\")",
+      "Bash(\"D:/CCS/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe\" @\"device.opt\" -I\"C:/TI/mspm0_sdk_2_10_00_04/source\" -I\"C:/Users/19355/workspace_ccstheia/study_1\" -I\"C:/Users/19355/workspace_ccstheia/study_1/Debug\" -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -c \"../empty.c\" -o \"empty_test.o\")",
+      "Bash(find \"D:/CCS\" -name \"core_cm0plus.h\" -type f 2>/dev/null | head -5; find \"C:/TI\" -name \"core_cm0plus.h\" -type f 2>/dev/null | head -5)",
+      "Read(//d/CCS/**)",
+      "Read(//c/TI/**)",
+      "Bash(\"D:/CCS/ccs/tools/compiler/ti-cgt-armllvm_4.0.4.LTS/bin/tiarmclang.exe\" @\"device.opt\" -I\"C:/TI/mspm0_sdk_2_10_00_04/source\" -I\"C:/TI/mspm0_sdk_2_10_00_04/source/third_party/CMSIS/Core/Include\" -I\"C:/Users/19355/workspace_ccstheia/study_1\" -I\"C:/Users/19355/workspace_ccstheia/study_1/Debug\" -march=thumbv6m -mcpu=cortex-m0plus -mfloat-abi=soft -mlittle-endian -mthumb -O2 -gdwarf-3 -Wall -c \"../empty.c\" -o \"empty_test.o\")"
+    ]
+  }
+}
