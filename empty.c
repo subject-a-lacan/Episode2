@@ -35,13 +35,27 @@
 #include "uart.h"
 #include <stdio.h>
 #include "lora.h"
+#include "User/Status/status.h"
+#include "User/Device/device_test.h"
 
 int main(void)
 {
     SYSCFG_DL_init();
     NVIC_EnableIRQ(VOFA_UART_1_TI3_INST_INT_IRQN);
+
+    init_status(&status, 20);
+    after_init_state();
+    NVIC_EnableIRQ(TASK_INST_INT_IRQN);
+
     ESP8266_Init("F521F520","f521f520","192.168.112.73","8080");
     while (1) {
- 
+        // LED_ALL_TEST();       // 三灯轮流闪烁 500ms
+        // BUZZER_1_TEST();      // 蜂鸣器每隔 1s 响一次
+        // KEY_BUTTON_TEST();    // KEY1→LED2  KEY2→LED1
+        // GRAY_ADC_TEST();      // 灰度 8 路 JustFloat → UART3
+        // UART_1_TEST();        // "FUCKTI" → 串口1(PA14/PA13)
+        // UART_2_TEST();        // "FUCKTI" → 串口2(PB15/PB16)
+        // UART_3_TEST();        // "FUCKTI" → 串口3(PB6/PB7)
+        // UART_4_TEST();        // "FUCKTI" → 串口4(PA10/PA11)
     }
 }

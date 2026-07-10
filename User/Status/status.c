@@ -228,10 +228,11 @@ void keep_angle(STATUS *status) {
 void update_status(STATUS *status) {
   driver_gw_analogue(&status->sensor.gw_analogue);
 
-  status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
-  status->motor.wheel[1].cur_speed = get_wheel_speed(&status->motor.wheel[1]);
-  status->motor.wheel[2].cur_speed = get_wheel_speed(&status->motor.wheel[2]);
-  status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
+  // 电机延后移植，跳过轮速读取
+  // status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
+  // status->motor.wheel[1].cur_speed = get_wheel_speed(&status->motor.wheel[1]);
+  // status->motor.wheel[2].cur_speed = get_wheel_speed(&status->motor.wheel[2]);
+  // status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
 
   driver_button(&status->device.button_D2);
   driver_button(&status->device.button_B11);
@@ -275,8 +276,9 @@ void update_status(STATUS *status) {
   }
   driver_BUZZER(&status->device.buzzer);
 
-  driver_wheel(&status->motor.wheel[0]);
-  driver_wheel(&status->motor.wheel[1]);
+  // 电机延后移植，跳过驱动输出
+  // driver_wheel(&status->motor.wheel[0]);
+  // driver_wheel(&status->motor.wheel[1]);
 
   return;
 }

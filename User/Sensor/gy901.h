@@ -1,5 +1,5 @@
-#ifndef __GYROSCOPE_H__
-#define __GYROSCOPE_H__
+#ifndef __GY901_H__
+#define __GY901_H__
 
 #include <stdint.h>
 #include "../Tool/pid.h"
@@ -30,4 +30,4 @@ int32_t get_gyr_raw_data_dma(void *i2c, GYR *gyr);
 float get_gyr_value(GYR *gyr, enum gyroscope key);
 void init_gyr(GYR *gyr);
 
-#endif
+#endif  // __GY901_H__
