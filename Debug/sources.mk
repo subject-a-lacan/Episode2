@@ -120,6 +120,7 @@ GEN_OPTS__QUOTED :=
 SUBDIRS := \
 . \
 User/Device \
+User/It \
 User/Motor \
 User/Sensor \
 User/Status \

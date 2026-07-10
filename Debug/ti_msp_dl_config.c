@@ -388,7 +388,7 @@ static const DL_TimerA_ClockConfig gTASKClockConfig = {
 
 /*
  * Timer load value (where the counter starts from) is calculated as (timerPeriod * timerClockFreq) - 1
- * TASK_INST_LOAD_VALUE = (8 ms * 1000000 Hz) - 1
+ * TASK_INST_LOAD_VALUE = (1 ms * 1000000 Hz) - 1
  */
 static const DL_TimerA_TimerConfig gTASKTimerConfig = {
     .period     = TASK_INST_LOAD_VALUE,

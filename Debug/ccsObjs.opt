@@ -7,6 +7,7 @@
 "./User/Device/button.o"
 "./User/Device/buzzer.o"
 "./User/Device/led.o"
+"./User/It/timer_it.o"
 "./User/Motor/servo.o"
 "./User/Motor/wheel.o"
 "./User/Sensor/gw_analogue.o"

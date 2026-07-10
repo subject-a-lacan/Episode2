@@ -8,9 +8,11 @@ void TASK_INST_IRQHandler(void)
     switch (DL_TimerA_getPendingInterrupt(TASK_INST))
     {
     case DL_TIMERA_IIDX_ZERO:
-        sys_tick_ms += 8;
+        sys_tick_ms++;
         status.state.time += status.state.T;
-        update_status(&status);
+        if (status.state.time % 8 == 0) {
+            update_status(&status);
+        }
         break;
     default:
         break;

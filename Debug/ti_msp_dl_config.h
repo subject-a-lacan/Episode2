@@ -109,7 +109,7 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 #define TASK_INST                                                        (TIMA0)
 #define TASK_INST_IRQHandler                                    TIMA0_IRQHandler
 #define TASK_INST_INT_IRQN                                      (TIMA0_INT_IRQn)
-#define TASK_INST_LOAD_VALUE                                             (7999U)
+#define TASK_INST_LOAD_VALUE                                              (999U)
 
 
 

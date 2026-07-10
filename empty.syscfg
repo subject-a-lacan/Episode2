@@ -151,10 +151,10 @@ SYSCTL.validateClkStatus = true;
 TIMER1.$name            = "TASK";
 TIMER1.timerClkDiv      = 8;
 TIMER1.timerStartTimer  = true;
-TIMER1.timerPeriod      = "8 ms";
 TIMER1.timerClkPrescale = 10;
 TIMER1.timerMode        = "PERIODIC_UP";
 TIMER1.interrupts       = ["LOAD"];
+TIMER1.timerPeriod      = "1 ms";
 
 UART1.targetBaudRate                   = 115200;
 UART1.enabledInterrupts                = ["RX"];
