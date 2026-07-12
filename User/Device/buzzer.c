@@ -3,8 +3,9 @@
 
 void driver_BUZZER(BUZZER *buzzer) {
   if (buzzer->which == 1) {
-    DL_GPIO_setPins(BUZZER_PORT, BUZZER_PIN_BUZZER_PIN);
-    if (!((bool)(buzzer->on) ^ (bool)(buzzer->High_level_is_on))) {
+    if (1 ^ ((bool)(buzzer->on) ^ (bool)(buzzer->High_level_is_on))) {
+      DL_GPIO_setPins(BUZZER_PORT, BUZZER_PIN_BUZZER_PIN);
+    } else {
       DL_GPIO_clearPins(BUZZER_PORT, BUZZER_PIN_BUZZER_PIN);
     }
   }

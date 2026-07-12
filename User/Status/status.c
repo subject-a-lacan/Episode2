@@ -28,7 +28,7 @@ uint8_t speed_show_flag = 0; // 显示速度标志位
  *       把 2 号舵机挂到状态树里，270 是这个舵机的最大角度，后续可按实物修改
  *@note 调用 init_wheel(&status.motor.wheel[0], 1, -1)
  *       把左轮挂到状态树里，1 是硬件编号，-1 用来修正正反转方向，后续常调
- *@note 调用 init_wheel(&status.motor.wheel[1], 2, 1)
+ *@note 调用 init_wheel(&status.motor.wheel[3], 2, 1)
  *       把右轮挂到状态树里，2 是硬件编号，1 表示当前方向定义，后续常调
  */
 void init_motor() {
@@ -36,7 +36,7 @@ void init_motor() {
   init_servo(&status.motor.servo[1], 2, 270);
 
   init_wheel(&status.motor.wheel[0], 1, -1);
-  init_wheel(&status.motor.wheel[1], 2, 1);
+  init_wheel(&status.motor.wheel[3], 4, 1);
 
   return;
 }
@@ -132,7 +132,7 @@ static void apply_control_param(STATUS *status, CONTROL_PARAM p) {
   status->state.status_pid.follow_line_pid = p.follow_line_pid;
   status->state.status_pid.keep_angle_pid = p.keep_angle_pid;
   status->motor.wheel[0].wheel_pid = p.wheel_left_pid;
-  status->motor.wheel[1].wheel_pid = p.wheel_right_pid;
+  status->motor.wheel[3].wheel_pid = p.wheel_right_pid;
   set_wheel_ff_param_by_which(1, p.ff_offset, p.ff_k, p.ff_min);
   set_wheel_ff_param_by_which(2, p.ff_offset_r, p.ff_k_r, p.ff_min_r);
   status->state.status_pid.angle_output_limit = 25.0f;
@@ -180,8 +180,8 @@ Road road_buf = Straight;  //存储上一次检测到的路口类型
 Road Turn_or_Straight() {
   if (road_buf != status.sensor.gw_analogue.cross.cross) {
     status.motor.wheel[0].tar_speed = 0; //路况发生变化就先停车
-    status.motor.wheel[1].tar_speed = 0;
-    if ((ABS(status.motor.wheel[0].cur_speed) < 2) && (ABS(status.motor.wheel[1].cur_speed) < 2)) {
+    status.motor.wheel[3].tar_speed = 0;
+    if ((ABS(status.motor.wheel[0].cur_speed) < 2) && (ABS(status.motor.wheel[3].cur_speed) < 2)) {
       road_buf = status.sensor.gw_analogue.cross.cross;
     }
   }
@@ -202,7 +202,7 @@ Road Turn_or_Straight() {
 void follow_line(STATUS *status) {
   float diff = compute_pid(&status->state.status_pid.follow_line_pid, status->sensor.gw_analogue.diff);
   status->motor.wheel[0].tar_speed = status->state.base_speed - (int16_t)diff;
-  status->motor.wheel[1].tar_speed = status->state.base_speed + (int16_t)diff;
+  status->motor.wheel[3].tar_speed = status->state.base_speed + (int16_t)diff;
 }
 
 void keep_angle(STATUS *status) {
@@ -217,7 +217,7 @@ void keep_angle(STATUS *status) {
   float angle_limit = status->state.status_pid.angle_output_limit;
   diff = CONFINE(diff, -angle_limit, angle_limit);                                 // 限制速度范围
   status->motor.wheel[0].tar_speed = status->state.base_speed + (int16_t)diff;
-  status->motor.wheel[1].tar_speed = status->state.base_speed - (int16_t)diff;  // 设置电机速度
+  status->motor.wheel[3].tar_speed = status->state.base_speed - (int16_t)diff;  // 设置电机速度
 }
 
 /*
@@ -230,7 +230,7 @@ void update_status(STATUS *status) {
 
   // 电机延后移植，跳过轮速读取
   // status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
-  // status->motor.wheel[1].cur_speed = get_wheel_speed(&status->motor.wheel[1]);
+  // status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
   // status->motor.wheel[2].cur_speed = get_wheel_speed(&status->motor.wheel[2]);
   // status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
 
@@ -253,18 +253,18 @@ void update_status(STATUS *status) {
   if (status->state.motion == STRAIGHT) {
     status->task.stop_cmd = 0;
     status->motor.wheel[0].tar_speed = status->state.base_speed;
-    status->motor.wheel[1].tar_speed = status->state.base_speed;
+    status->motor.wheel[3].tar_speed = status->state.base_speed;
   }
   if (status->state.motion == STOP) {
     status->task.stop_cmd = 1;
     status->motor.wheel[0].tar_speed = 0;
-    status->motor.wheel[1].tar_speed = 0;
+    status->motor.wheel[3].tar_speed = 0;
   }
   if (status->state.motion == MOTOR_TEST) {
     status->task.stop_cmd = 0;
     status->state.base_speed = cmd_speed;
     status->motor.wheel[0].tar_speed = cmd_speed;
-    status->motor.wheel[1].tar_speed = cmd_speed;
+    status->motor.wheel[3].tar_speed = cmd_speed;
   }
 
   driver_LED(&status->device.led_on_board);
@@ -278,7 +278,7 @@ void update_status(STATUS *status) {
 
   // 电机延后移植，跳过驱动输出
   // driver_wheel(&status->motor.wheel[0]);
-  // driver_wheel(&status->motor.wheel[1]);
+  // driver_wheel(&status->motor.wheel[3]);
 
   return;
 }

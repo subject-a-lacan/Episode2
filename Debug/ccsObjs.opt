@@ -6,6 +6,7 @@
 "./uart.o"
 "./User/Device/button.o"
 "./User/Device/buzzer.o"
+"./User/Device/device_test.o"
 "./User/Device/led.o"
 "./User/It/timer_it.o"
 "./User/Motor/servo.o"

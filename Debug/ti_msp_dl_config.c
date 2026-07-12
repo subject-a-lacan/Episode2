@@ -40,6 +40,8 @@
 
 #include "ti_msp_dl_config.h"
 
+DL_TimerA_backupConfig gMOTORBackup;
+DL_TimerG_backupConfig gMOTOR_encoderBackup;
 DL_TimerA_backupConfig gTASKBackup;
 DL_UART_Main_backupConfig gVOFA_UART_1_TI3Backup;
 
@@ -54,6 +56,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     /* Module-Specific Initializations*/
     SYSCFG_DL_SYSCTL_init();
     SYSCFG_DL_SERVO_0_init();
+    SYSCFG_DL_MOTOR_init();
+    SYSCFG_DL_MOTOR_encoder_init();
     SYSCFG_DL_TASK_init();
     SYSCFG_DL_gyroscope_init();
     SYSCFG_DL_VOFA_UART_1_TI3_init();
@@ -64,7 +68,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_VREF_init();
     SYSCFG_DL_SYSCTL_CLK_init();
     /* Ensure backup structures have no valid state */
-
+	gMOTORBackup.backupRdy 	= false;
+	gMOTOR_encoderBackup.backupRdy 	= false;
 	gTASKBackup.backupRdy 	= false;
 	gVOFA_UART_1_TI3Backup.backupRdy 	= false;
 
@@ -77,6 +82,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_saveConfiguration(void)
 {
     bool retStatus = true;
 
+	retStatus &= DL_TimerA_saveConfiguration(MOTOR_INST, &gMOTORBackup);
+	retStatus &= DL_TimerG_saveConfiguration(MOTOR_encoder_INST, &gMOTOR_encoderBackup);
 	retStatus &= DL_TimerA_saveConfiguration(TASK_INST, &gTASKBackup);
 	retStatus &= DL_UART_Main_saveConfiguration(VOFA_UART_1_TI3_INST, &gVOFA_UART_1_TI3Backup);
 
@@ -88,6 +95,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_restoreConfiguration(void)
 {
     bool retStatus = true;
 
+	retStatus &= DL_TimerA_restoreConfiguration(MOTOR_INST, &gMOTORBackup, false);
+	retStatus &= DL_TimerG_restoreConfiguration(MOTOR_encoder_INST, &gMOTOR_encoderBackup, false);
 	retStatus &= DL_TimerA_restoreConfiguration(TASK_INST, &gTASKBackup, false);
 	retStatus &= DL_UART_Main_restoreConfiguration(VOFA_UART_1_TI3_INST, &gVOFA_UART_1_TI3Backup);
 
@@ -99,6 +108,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_GPIO_reset(GPIOA);
     DL_GPIO_reset(GPIOB);
     DL_TimerG_reset(SERVO_0_INST);
+    DL_TimerA_reset(MOTOR_INST);
+    DL_TimerG_reset(MOTOR_encoder_INST);
     DL_TimerA_reset(TASK_INST);
     DL_I2C_reset(gyroscope_INST);
     DL_UART_Main_reset(VOFA_UART_1_TI3_INST);
@@ -111,6 +122,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
     DL_TimerG_enablePower(SERVO_0_INST);
+    DL_TimerA_enablePower(MOTOR_INST);
+    DL_TimerG_enablePower(MOTOR_encoder_INST);
     DL_TimerA_enablePower(TASK_INST);
     DL_I2C_enablePower(gyroscope_INST);
     DL_UART_Main_enablePower(VOFA_UART_1_TI3_INST);
@@ -129,6 +142,17 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
     DL_GPIO_enableOutput(GPIO_SERVO_0_C0_PORT, GPIO_SERVO_0_C0_PIN);
     DL_GPIO_initPeripheralOutputFunction(GPIO_SERVO_0_C1_IOMUX,GPIO_SERVO_0_C1_IOMUX_FUNC);
     DL_GPIO_enableOutput(GPIO_SERVO_0_C1_PORT, GPIO_SERVO_0_C1_PIN);
+    DL_GPIO_initPeripheralOutputFunction(GPIO_MOTOR_C0_IOMUX,GPIO_MOTOR_C0_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_MOTOR_C0_PORT, GPIO_MOTOR_C0_PIN);
+    DL_GPIO_initPeripheralOutputFunction(GPIO_MOTOR_C1_IOMUX,GPIO_MOTOR_C1_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_MOTOR_C1_PORT, GPIO_MOTOR_C1_PIN);
+    DL_GPIO_initPeripheralOutputFunction(GPIO_MOTOR_C2_IOMUX,GPIO_MOTOR_C2_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_MOTOR_C2_PORT, GPIO_MOTOR_C2_PIN);
+    DL_GPIO_initPeripheralOutputFunction(GPIO_MOTOR_C3_IOMUX,GPIO_MOTOR_C3_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_MOTOR_C3_PORT, GPIO_MOTOR_C3_PIN);
+
+    DL_GPIO_initPeripheralInputFunction(GPIO_MOTOR_encoder_PHA_IOMUX,GPIO_MOTOR_encoder_PHA_IOMUX_FUNC);
+    DL_GPIO_initPeripheralInputFunction(GPIO_MOTOR_encoder_PHB_IOMUX,GPIO_MOTOR_encoder_PHB_IOMUX_FUNC);
 
     DL_GPIO_initPeripheralInputFunctionFeatures(GPIO_gyroscope_IOMUX_SDA,
         GPIO_gyroscope_IOMUX_SDA_FUNC, DL_GPIO_INVERSION_DISABLE,
@@ -180,21 +204,67 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 
     DL_GPIO_initDigitalOutput(AD1_and_AD2_PIN_AD2_IOMUX);
 
+    DL_GPIO_initDigitalOutput(MOTOR_0_dir_PIN_M0_dir_1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_0_dir_PIN_M0_dir_2_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_1_dir_PIN_M1_dir_1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_1_dir_PIN_M1_dir_2_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_2_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_3_dir_PIN_M3_dir_1_IOMUX);
+
+    DL_GPIO_initDigitalOutput(MOTOR_3_dir_PIN_M3_dir_2_IOMUX);
+
+    DL_GPIO_initDigitalInputFeatures(MOTOR_0_Encoder_PIN_M0_Encoder_A_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_NONE,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
+    DL_GPIO_initDigitalInputFeatures(MOTOR_0_Encoder_PIN_M0_Encoder_B_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_NONE,
+		 DL_GPIO_HYSTERESIS_DISABLE, DL_GPIO_WAKEUP_DISABLE);
+
     DL_GPIO_clearPins(GPIOA, LED_board_LED0_PIN |
 		LED_1_PIN_0_PIN |
 		AD1_and_AD2_PIN_AD1_PIN |
-		AD1_and_AD2_PIN_AD2_PIN);
+		AD1_and_AD2_PIN_AD2_PIN |
+		MOTOR_0_dir_PIN_M0_dir_1_PIN |
+		MOTOR_0_dir_PIN_M0_dir_2_PIN |
+		MOTOR_1_dir_PIN_M1_dir_1_PIN |
+		MOTOR_1_dir_PIN_M1_dir_2_PIN |
+		MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_1_PIN |
+		MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_2_PIN |
+		MOTOR_3_dir_PIN_M3_dir_1_PIN);
     DL_GPIO_enableOutput(GPIOA, LED_board_LED0_PIN |
 		LED_1_PIN_0_PIN |
 		AD1_and_AD2_PIN_AD1_PIN |
-		AD1_and_AD2_PIN_AD2_PIN);
+		AD1_and_AD2_PIN_AD2_PIN |
+		MOTOR_0_dir_PIN_M0_dir_1_PIN |
+		MOTOR_0_dir_PIN_M0_dir_2_PIN |
+		MOTOR_1_dir_PIN_M1_dir_1_PIN |
+		MOTOR_1_dir_PIN_M1_dir_2_PIN |
+		MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_1_PIN |
+		MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_2_PIN |
+		MOTOR_3_dir_PIN_M3_dir_1_PIN);
     DL_GPIO_setLowerPinsPolarity(GPIOA, DL_GPIO_PIN_12_EDGE_FALL);
     DL_GPIO_clearPins(GPIOB, LED_2_PIN_1_PIN |
 		BUZZER_PIN_BUZZER_PIN |
-		AD0_PIN_AD0_PIN);
+		AD0_PIN_AD0_PIN |
+		MOTOR_3_dir_PIN_M3_dir_2_PIN);
     DL_GPIO_enableOutput(GPIOB, LED_2_PIN_1_PIN |
 		BUZZER_PIN_BUZZER_PIN |
-		AD0_PIN_AD0_PIN);
+		AD0_PIN_AD0_PIN |
+		MOTOR_3_dir_PIN_M3_dir_2_PIN);
+    DL_GPIO_setUpperPinsPolarity(GPIOB, DL_GPIO_PIN_18_EDGE_RISE_FALL |
+		DL_GPIO_PIN_17_EDGE_RISE_FALL);
+    DL_GPIO_clearInterruptStatus(GPIOB, MOTOR_0_Encoder_PIN_M0_Encoder_A_PIN |
+		MOTOR_0_Encoder_PIN_M0_Encoder_B_PIN);
+    DL_GPIO_enableInterrupt(GPIOB, MOTOR_0_Encoder_PIN_M0_Encoder_A_PIN |
+		MOTOR_0_Encoder_PIN_M0_Encoder_B_PIN);
 
 }
 
@@ -372,6 +442,93 @@ SYSCONFIG_WEAK void SYSCFG_DL_SERVO_0_init(void) {
 
 
 }
+/*
+ * Timer clock configuration to be sourced by  / 1 (80000000 Hz)
+ * timerClkFreq = (timerClkSrc / (timerClkDivRatio * (timerClkPrescale + 1)))
+ *   80000000 Hz = 80000000 Hz / (1 * (0 + 1))
+ */
+static const DL_TimerA_ClockConfig gMOTORClockConfig = {
+    .clockSel = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
+    .prescale = 0U
+};
+
+static const DL_TimerA_PWMConfig gMOTORConfig = {
+    .pwmMode = DL_TIMER_PWM_MODE_EDGE_ALIGN_UP,
+    .period = 8000,
+    .isTimerWithFourCC = true,
+    .startTimer = DL_TIMER_START,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_MOTOR_init(void) {
+
+    DL_TimerA_setClockConfig(
+        MOTOR_INST, (DL_TimerA_ClockConfig *) &gMOTORClockConfig);
+
+    DL_TimerA_initPWMMode(
+        MOTOR_INST, (DL_TimerA_PWMConfig *) &gMOTORConfig);
+
+    // Set Counter control to the smallest CC index being used
+    DL_TimerA_setCounterControl(MOTOR_INST,DL_TIMER_CZC_CCCTL0_ZCOND,DL_TIMER_CAC_CCCTL0_ACOND,DL_TIMER_CLC_CCCTL0_LCOND);
+
+    DL_TimerA_setCaptureCompareOutCtl(MOTOR_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_0_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(MOTOR_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_0_INDEX);
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_0_INDEX);
+
+    DL_TimerA_setCaptureCompareOutCtl(MOTOR_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_1_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(MOTOR_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_1_INDEX);
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_1_INDEX);
+
+    DL_TimerA_setCaptureCompareOutCtl(MOTOR_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_2_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(MOTOR_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_2_INDEX);
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_2_INDEX);
+
+    DL_TimerA_setCaptureCompareOutCtl(MOTOR_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+		DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+		DL_TIMERA_CAPTURE_COMPARE_3_INDEX);
+
+    DL_TimerA_setCaptCompUpdateMethod(MOTOR_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, DL_TIMERA_CAPTURE_COMPARE_3_INDEX);
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_3_INDEX);
+
+    DL_TimerA_enableClock(MOTOR_INST);
+
+
+    
+    DL_TimerA_setCCPDirection(MOTOR_INST , DL_TIMER_CC0_OUTPUT | DL_TIMER_CC1_OUTPUT | DL_TIMER_CC2_OUTPUT | DL_TIMER_CC3_OUTPUT );
+
+
+}
+
+
+static const DL_TimerG_ClockConfig gMOTOR_encoderClockConfig = {
+    .clockSel = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
+    .prescale = 0U
+};
+
+
+SYSCONFIG_WEAK void SYSCFG_DL_MOTOR_encoder_init(void) {
+
+    DL_TimerG_setClockConfig(
+        MOTOR_encoder_INST, (DL_TimerG_ClockConfig *) &gMOTOR_encoderClockConfig);
+
+    DL_TimerG_configQEI(MOTOR_encoder_INST, DL_TIMER_QEI_MODE_2_INPUT,
+        DL_TIMER_CC_INPUT_INV_NOINVERT, DL_TIMER_CC_0_INDEX);
+    DL_TimerG_configQEI(MOTOR_encoder_INST, DL_TIMER_QEI_MODE_2_INPUT,
+        DL_TIMER_CC_INPUT_INV_NOINVERT, DL_TIMER_CC_1_INDEX);
+    DL_TimerG_setLoadValue(MOTOR_encoder_INST, 65535);
+    DL_TimerG_enableClock(MOTOR_encoder_INST);
+    DL_TimerG_startCounter(MOTOR_encoder_INST);
+}
 
 
 
@@ -403,7 +560,7 @@ SYSCONFIG_WEAK void SYSCFG_DL_TASK_init(void) {
 
     DL_TimerA_initTimerMode(TASK_INST,
         (DL_TimerA_TimerConfig *) &gTASKTimerConfig);
-    DL_TimerA_enableInterrupt(TASK_INST , DL_TIMERA_INTERRUPT_LOAD_EVENT);
+    DL_TimerA_enableInterrupt(TASK_INST , DL_TIMERA_INTERRUPT_ZERO_EVENT);
     DL_TimerA_enableClock(TASK_INST);
 
 

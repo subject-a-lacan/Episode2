@@ -1,6 +1,7 @@
 #include "Defect.h"
 #include "status.h"
 #include "../Tool/math_tool.h"
+#include "../../uart.h"
 
 extern uint8_t cross_cnt;
 extern uint8_t left_cnt;
@@ -51,12 +52,12 @@ void task_start(STATUS *status) {
   status->task.phase_mileage = 0;
 
   status->motor.wheel[0].trust = 0;
-  status->motor.wheel[1].trust = 0;
+  status->motor.wheel[3].trust = 0;
 
   status->state.initial_angle = status->state.cur_angle;
 
   status->motor.wheel[0].tar_speed = 0;
-  status->motor.wheel[1].tar_speed = 0;
+  status->motor.wheel[3].tar_speed = 0;
 
   status->task.phase_start_time = status->state.time;
 }
@@ -72,9 +73,9 @@ void task_finish(STATUS *status) {
   status->state.motion = STOP;
   status->state.base_speed = 0;
   status->motor.wheel[0].tar_speed = 0;
-  status->motor.wheel[1].tar_speed = 0;
+  status->motor.wheel[3].tar_speed = 0;
   status->device.buzzer.on = 1;
-  status->device.buzzer.off_time = status->state.time + 200;
+  status->device.buzzer.off_time = status->state.time + 400;
 }
 
 void task_stop(STATUS *status) {
@@ -86,7 +87,7 @@ void task_stop(STATUS *status) {
   status->state.motion = STOP;
   status->state.base_speed = 0;
   status->motor.wheel[0].tar_speed = 0;
-  status->motor.wheel[1].tar_speed = 0;
+  status->motor.wheel[3].tar_speed = 0;
 }
 
 void task_select(STATUS *status, uint8_t id) {
@@ -101,56 +102,46 @@ void task_select(STATUS *status, uint8_t id) {
 }
 
 static void driver_task1(STATUS *status) {
-  (void)status;
+  static float val0 = 0.0f;
+  static float val1 = -5.0f;
+  static uint8_t tick = 0;
+
+  status->task.task_running = 1;
+
+  tick++;
+  if (tick >= 13) {  // 13 × 8ms ≈ 100ms
+    tick = 0;
+
+    float ch[2] = {val0, val1};
+    UART_send_bytes(UART_4_TI_0_INST, (uint8_t *)ch, sizeof(ch));
+    uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7f};
+    UART_send_bytes(UART_4_TI_0_INST, tail, 4);
+
+    val0 += 0.1f;
+    if (val0 > 5.0f) val0 = 0.0f;
+
+    val1 += 0.05f;
+    if (val1 > 0.0f) val1 = -5.0f;
+  }
 }
 
 static void driver_task2(STATUS *status) {
-  (void)status;
+  status->task.task_running = 1;
 }
 
 static void driver_task3(STATUS *status) {
-  (void)status;
+  status->task.task_running = 1;
 }
 
 static void driver_task4(STATUS *status) {
-  (void)status;
+  status->task.task_running = 1;
 }
 
 void update_task_led(STATUS *status) {
-  switch (status->task.task_id) {
-    case TASK_BASIC_1:
-      status->device.led_on_board.on = 1;
-      status->device.led1.on = 0;
-      status->device.led2.on = 1;
-      break;
-    case TASK_BASIC_2:
-      if (status->task.start_pose == START_AB) {
-        status->device.led_on_board.on = 1;
-        status->device.led1.on = 1;
-        status->device.led2.on = 1;
-      } else {
-        status->device.led_on_board.on = 0;
-        status->device.led1.on = 1;
-        status->device.led2.on = 1;
-      }
-      break;
-    case TASK_ADV_1:
-      if (status->task.start_pose == START_AB) {
-        status->device.led_on_board.on = 1;
-        status->device.led1.on = 0;
-        status->device.led2.on = 0;
-      } else {
-        status->device.led_on_board.on = 0;
-        status->device.led1.on = 0;
-        status->device.led2.on = 0;
-      }
-      break;
-    case TASK_ADV_2:
-      status->device.led_on_board.on = 1;
-      status->device.led1.on = 1;
-      status->device.led2.on = 0;
-      break;
-  }
+  // 二进制编码: 板载LED=bit2  LED1=bit1  LED2=bit0
+  status->device.led_on_board.on = (status->task.task_id & 0x04) ? 1 : 0;
+  status->device.led1.on         = (status->task.task_id & 0x02) ? 1 : 0;
+  status->device.led2.on         = (status->task.task_id & 0x01) ? 1 : 0;
 }
 
 void update_task(STATUS *status) {
@@ -164,18 +155,10 @@ void update_task(STATUS *status) {
       task_select(status, status->task.requested_task_id);
       status->task.task_select_request = 0;
     }
-
-    if (status->task.pose_switch_request) {
-      if (status->task.task_id == TASK_BASIC_2 || status->task.task_id == TASK_ADV_1) {
-        status->task.start_pose = (status->task.start_pose == START_AB) ? START_AD : START_AB;
-        update_task_led(status);
-      }
-      status->task.pose_switch_request = 0;
-    }
   }
 
   if (status->task.start_request) {
-    if (!status->task.task_running && !status->task.armed) {
+    if (!status->task.task_running && !status->task.armed) {//只有空闲阶段才允许通过启动请求
       status->task.armed = 1;
       task_start(status);
     }
@@ -187,7 +170,7 @@ void update_task(STATUS *status) {
   }
 
   int32_t wheel0_pulse = status->motor.wheel[0].cur_speed;
-  int32_t wheel1_pulse = status->motor.wheel[1].cur_speed;
+  int32_t wheel1_pulse = status->motor.wheel[3].cur_speed;
   if (wheel0_pulse < 0) wheel0_pulse = -wheel0_pulse;
   if (wheel1_pulse < 0) wheel1_pulse = -wheel1_pulse;
   status->task.phase_mileage += ((float)wheel0_pulse + (float)wheel1_pulse) / 2.0f;

@@ -8,14 +8,13 @@
  * @param button 按键结构体指针，用于区分是哪个按键
  * @param station 按键事件类型（BUTTON_DOWN / BUTTON_UP / BUTTON_LONG）
  * @return 无
- *@note 按键逻辑：
- *       KEY1(B11/PA12) 短按 → 轮换 task_id 并置 task_select_request
- *       KEY1(B11/PA12) 长按 → 仅 TASK2/TASK3 时置 pose_switch_request + 长响
- *       KEY2(D2/PA29)   短按 → armed 且空闲时置 start_request + 短响
- *       KEY2(D2/PA29)   长按 → 灰度校准
+ *@note 按键逻辑（通过 update_status 驱动生效）：
+ *       KEY1(PA12) 短按 → 轮换 task_id (1→2→3→4→1) + LED 编码显示
+ *       KEY2(PA29) 短按 → 空闲时置 start_request 启动 / 运行中置 stop_request 退出
+ *       KEY2(PA29) 长按 → 灰度传感器校准
  */
 void server_button(BUTTON *button, BUTTON_STATION station) {
-  // KEY1 (which == 2) = PA12
+  // KEY1 (which == 2) = PA12: 短按切换任务
   if (button->which == 2) {
     if (station == BUTTON_UP) {
       if (status.task.task_running == 0) {
@@ -23,28 +22,31 @@ void server_button(BUTTON *button, BUTTON_STATION station) {
         if (next > 4) next = 1;
         status.task.requested_task_id = next;
         status.task.task_select_request = 1;
-      }
-    }
-    if (station == BUTTON_LONG) {
-      if (status.task.task_running == 0 && (status.task.task_id == TASK_BASIC_2 || status.task.task_id == TASK_ADV_1)) {
-        status.task.pose_switch_request = 1;
         status.device.buzzer.on = 1;
-        status.device.buzzer.off_time = status.state.time + 1000;
+        status.device.buzzer.off_time = status.state.time + 400;
       }
     }
   }
 
-  // KEY2 (which == 1) = PA29
+  // KEY2 (which == 1) = PA29: 短按启停 / 长按校准
   if (button->which == 1) {
     if (station == BUTTON_UP) {
-      if (status.task.armed == 0 && status.task.task_running == 0) {
+      if (status.task.task_running) {
+        // 运行中 → 停止
+        status.task.stop_request = 1;
+        status.device.buzzer.on = 1;
+        status.device.buzzer.off_time = status.state.time + 400;
+      } else if (status.task.armed == 0) {
+        // 空闲 → 启动
         status.task.start_request = 1;
         status.device.buzzer.on = 1;
-        status.device.buzzer.off_time = status.state.time + 200;
+        status.device.buzzer.off_time = status.state.time + 400;
       }
     }
     if (station == BUTTON_LONG) {
-      correct_gw_analogue(&status.sensor.gw_analogue);
+      if (status.task.task_running == 0) {
+        correct_gw_analogue(&status.sensor.gw_analogue);
+      }
     }
   }
 

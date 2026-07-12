@@ -2,6 +2,7 @@
 #include "../../Debug/ti_msp_dl_config.h"
 #include "../../delay.h"
 #include "../../uart.h"
+#include "../Status/status.h"
 
 /*
  * @brief LED轮流闪烁测试：三灯依次点亮 500ms，循环往复
@@ -126,49 +127,78 @@ void GRAY_ADC_TEST(void)
 }
 
 /*
- * @brief 串口1测试：每隔 500ms 发送 "FUCKTI\r\n"
- *        TX=PA14 RX=PA13
- * @param 无
- * @return 无
- */
-void UART_1_TEST(void)
-{
-    UART_send_string(VOFA_UART_1_TI3_INST, "FUCKTI\r\n");
-    delay_ms(500);
-}
-
-/*
- * @brief 串口2测试：每隔 500ms 发送 "FUCKTI\r\n"
- *        TX=PB15 RX=PB16
- * @param 无
- * @return 无
- */
-void UART_2_TEST(void)
-{
-    UART_send_string(UART_2_TI_2_INST, "FUCKTI\r\n");
-    delay_ms(500);
-}
-
-/*
- * @brief 串口3测试：每隔 500ms 发送 "FUCKTI\r\n"
+ * @brief UART1(TI)测试：每隔 500ms 发送 FireWater 格式 "1,2,3\r\n"
  *        TX=PB6 RX=PB7
  * @param 无
  * @return 无
  */
-void UART_3_TEST(void)
+void PCB_UART1_TEST(void)
 {
-    UART_send_string(UART_3_TI_1_INST, "FUCKTI\r\n");
+    UART_send_string(VOFA_UART_1_TI3_INST, "1,2,3\r\n");
     delay_ms(500);
 }
 
 /*
- * @brief 串口4测试：每隔 500ms 发送 "FUCKTI\r\n"
+ * @brief PCB_UART2(PCB)测试：每隔 500ms 发送 FireWater 格式 "1,2,3\r\n"
+ *        TX=PB15 RX=PB16
+ * @param 无
+ * @return 无
+ */
+void PCB_UART2_TEST(void)
+{
+    UART_send_string(UART_2_TI_2_INST, "1,2,3\r\n");
+    delay_ms(500);
+}
+
+/*
+ * @brief PCB_UART3(PCB)测试：每隔 500ms 发送 FireWater 格式 "1,2,3\r\n"
+ *        TX=PB6 RX=PB7
+ * @param 无
+ * @return 无
+ */
+void PCB_UART3_TEST(void)
+{
+    UART_send_string(UART_3_TI_1_INST, "1,2,3\r\n");
+    delay_ms(500);
+}
+
+/*
+ * @brief PCB_UART4(PCB)测试：每隔 500ms 发送 FireWater 格式 "1,2,3\r\n"
  *        TX=PA10 RX=PA11
  * @param 无
  * @return 无
  */
-void UART_4_TEST(void)
+void PCB_UART4_TEST(void)
 {
-    UART_send_string(UART_4_TI_0_INST, "FUCKTI\r\n");
+    UART_send_string(UART_4_TI_0_INST, "1,2,3\r\n");
+    delay_ms(500);
+}
+
+/*
+ * @brief LED status 链路测试：每 500ms 翻转三路 LED 的 on 字段，
+ *        由 update_status 中断中的 driver_LED 写硬件
+ * @param 无
+ * @return 无
+ */
+void LED_STATUS_TOGGLE_TEST(void)
+{
+    status.device.led_on_board.on = !status.device.led_on_board.on;
+    status.device.led1.on = !status.device.led1.on;
+    status.device.led2.on = !status.device.led2.on;
+    delay_ms(500);
+}
+
+/*
+ * @brief 蜂鸣器 status 链路测试：每 500ms 翻转 buzzer.on 字段，
+ *        on=1 时设 200ms 后自动关闭，由 update_status 中断中的 driver_BUZZER 写硬件
+ * @param 无
+ * @return 无
+ */
+void BUZZER_STATUS_TOGGLE_TEST(void)
+{
+    status.device.buzzer.on = !status.device.buzzer.on;
+    if (status.device.buzzer.on) {
+        status.device.buzzer.off_time = status.state.time + 200;
+    }
     delay_ms(500);
 }

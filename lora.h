@@ -3,6 +3,6 @@
 
 #include "ti_msp_dl_config.h"
 
-void ESP8266_Init(char *ssid, char *pwd, char *ip, char *port);
+void ESP8266_Init(char *ssid, char *pwd, char *ip, char *port, uint8_t uart_pcb);
 
 #endif /* LORA_H */

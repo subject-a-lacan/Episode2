@@ -103,12 +103,59 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 #define GPIO_SERVO_0_C1_IOMUX_FUNC                   IOMUX_PINCM28_PF_TIMG0_CCP1
 #define GPIO_SERVO_0_C1_IDX                                  DL_TIMER_CC_1_INDEX
 
+/* Defines for MOTOR */
+#define MOTOR_INST                                                         TIMA0
+#define MOTOR_INST_IRQHandler                                   TIMA0_IRQHandler
+#define MOTOR_INST_INT_IRQN                                     (TIMA0_INT_IRQn)
+#define MOTOR_INST_CLK_FREQ                                             80000000
+/* GPIO defines for channel 0 */
+#define GPIO_MOTOR_C0_PORT                                                 GPIOB
+#define GPIO_MOTOR_C0_PIN                                          DL_GPIO_PIN_8
+#define GPIO_MOTOR_C0_IOMUX                                      (IOMUX_PINCM25)
+#define GPIO_MOTOR_C0_IOMUX_FUNC                     IOMUX_PINCM25_PF_TIMA0_CCP0
+#define GPIO_MOTOR_C0_IDX                                    DL_TIMER_CC_0_INDEX
+/* GPIO defines for channel 1 */
+#define GPIO_MOTOR_C1_PORT                                                 GPIOB
+#define GPIO_MOTOR_C1_PIN                                          DL_GPIO_PIN_9
+#define GPIO_MOTOR_C1_IOMUX                                      (IOMUX_PINCM26)
+#define GPIO_MOTOR_C1_IOMUX_FUNC                     IOMUX_PINCM26_PF_TIMA0_CCP1
+#define GPIO_MOTOR_C1_IDX                                    DL_TIMER_CC_1_INDEX
+/* GPIO defines for channel 2 */
+#define GPIO_MOTOR_C2_PORT                                                 GPIOB
+#define GPIO_MOTOR_C2_PIN                                         DL_GPIO_PIN_12
+#define GPIO_MOTOR_C2_IOMUX                                      (IOMUX_PINCM29)
+#define GPIO_MOTOR_C2_IOMUX_FUNC                     IOMUX_PINCM29_PF_TIMA0_CCP2
+#define GPIO_MOTOR_C2_IDX                                    DL_TIMER_CC_2_INDEX
+/* GPIO defines for channel 3 */
+#define GPIO_MOTOR_C3_PORT                                                 GPIOB
+#define GPIO_MOTOR_C3_PIN                                         DL_GPIO_PIN_13
+#define GPIO_MOTOR_C3_IOMUX                                      (IOMUX_PINCM30)
+#define GPIO_MOTOR_C3_IOMUX_FUNC                     IOMUX_PINCM30_PF_TIMA0_CCP3
+#define GPIO_MOTOR_C3_IDX                                    DL_TIMER_CC_3_INDEX
+
+
+
+
+/* Defines for MOTOR_encoder */
+#define MOTOR_encoder_INST                                                 TIMG8
+#define MOTOR_encoder_INST_IRQHandler                           TIMG8_IRQHandler
+#define MOTOR_encoder_INST_INT_IRQN                             (TIMG8_INT_IRQn)
+/* Pin configuration defines for MOTOR_encoder PHA Pin */
+#define GPIO_MOTOR_encoder_PHA_PORT                                        GPIOA
+#define GPIO_MOTOR_encoder_PHA_PIN                                DL_GPIO_PIN_26
+#define GPIO_MOTOR_encoder_PHA_IOMUX                             (IOMUX_PINCM59)
+#define GPIO_MOTOR_encoder_PHA_IOMUX_FUNC             IOMUX_PINCM59_PF_TIMG8_CCP0
+/* Pin configuration defines for MOTOR_encoder PHB Pin */
+#define GPIO_MOTOR_encoder_PHB_PORT                                        GPIOA
+#define GPIO_MOTOR_encoder_PHB_PIN                                DL_GPIO_PIN_27
+#define GPIO_MOTOR_encoder_PHB_IOMUX                             (IOMUX_PINCM60)
+#define GPIO_MOTOR_encoder_PHB_IOMUX_FUNC             IOMUX_PINCM60_PF_TIMG8_CCP1
 
 
 /* Defines for TASK */
-#define TASK_INST                                                        (TIMA0)
-#define TASK_INST_IRQHandler                                    TIMA0_IRQHandler
-#define TASK_INST_INT_IRQN                                      (TIMA0_INT_IRQn)
+#define TASK_INST                                                        (TIMA1)
+#define TASK_INST_IRQHandler                                    TIMA1_IRQHandler
+#define TASK_INST_INT_IRQN                                      (TIMA1_INT_IRQn)
 #define TASK_INST_LOAD_VALUE                                              (999U)
 
 
@@ -268,6 +315,55 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 /* Defines for PIN_AD2: GPIOA.7 with pinCMx 14 on package pin 49 */
 #define AD1_and_AD2_PIN_AD2_PIN                                  (DL_GPIO_PIN_7)
 #define AD1_and_AD2_PIN_AD2_IOMUX                                (IOMUX_PINCM14)
+/* Port definition for Pin Group MOTOR_0_dir */
+#define MOTOR_0_dir_PORT                                                 (GPIOA)
+
+/* Defines for PIN_M0_dir_1: GPIOA.15 with pinCMx 37 on package pin 8 */
+#define MOTOR_0_dir_PIN_M0_dir_1_PIN                            (DL_GPIO_PIN_15)
+#define MOTOR_0_dir_PIN_M0_dir_1_IOMUX                           (IOMUX_PINCM37)
+/* Defines for PIN_M0_dir_2: GPIOA.16 with pinCMx 38 on package pin 9 */
+#define MOTOR_0_dir_PIN_M0_dir_2_PIN                            (DL_GPIO_PIN_16)
+#define MOTOR_0_dir_PIN_M0_dir_2_IOMUX                           (IOMUX_PINCM38)
+/* Port definition for Pin Group MOTOR_1_dir */
+#define MOTOR_1_dir_PORT                                                 (GPIOA)
+
+/* Defines for PIN_M1_dir_1: GPIOA.17 with pinCMx 39 on package pin 10 */
+#define MOTOR_1_dir_PIN_M1_dir_1_PIN                            (DL_GPIO_PIN_17)
+#define MOTOR_1_dir_PIN_M1_dir_1_IOMUX                           (IOMUX_PINCM39)
+/* Defines for PIN_M1_dir_2: GPIOA.18 with pinCMx 40 on package pin 11 */
+#define MOTOR_1_dir_PIN_M1_dir_2_PIN                            (DL_GPIO_PIN_18)
+#define MOTOR_1_dir_PIN_M1_dir_2_IOMUX                           (IOMUX_PINCM40)
+/* Port definition for Pin Group MOTOR_2_dir_VREFFORBBIDEN */
+#define MOTOR_2_dir_VREFFORBBIDEN_PORT                                   (GPIOA)
+
+/* Defines for PIN_M2_dir_1: GPIOA.4 with pinCMx 9 on package pin 44 */
+#define MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_1_PIN               (DL_GPIO_PIN_4)
+#define MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_1_IOMUX              (IOMUX_PINCM9)
+/* Defines for PIN_M2_dir_2: GPIOA.24 with pinCMx 54 on package pin 25 */
+#define MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_2_PIN              (DL_GPIO_PIN_24)
+#define MOTOR_2_dir_VREFFORBBIDEN_PIN_M2_dir_2_IOMUX             (IOMUX_PINCM54)
+/* Defines for PIN_M3_dir_1: GPIOA.25 with pinCMx 55 on package pin 26 */
+#define MOTOR_3_dir_PIN_M3_dir_1_PORT                                    (GPIOA)
+#define MOTOR_3_dir_PIN_M3_dir_1_PIN                            (DL_GPIO_PIN_25)
+#define MOTOR_3_dir_PIN_M3_dir_1_IOMUX                           (IOMUX_PINCM55)
+/* Defines for PIN_M3_dir_2: GPIOB.25 with pinCMx 56 on package pin 27 */
+#define MOTOR_3_dir_PIN_M3_dir_2_PORT                                    (GPIOB)
+#define MOTOR_3_dir_PIN_M3_dir_2_PIN                            (DL_GPIO_PIN_25)
+#define MOTOR_3_dir_PIN_M3_dir_2_IOMUX                           (IOMUX_PINCM56)
+/* Port definition for Pin Group MOTOR_0_Encoder */
+#define MOTOR_0_Encoder_PORT                                             (GPIOB)
+
+/* Defines for PIN_M0_Encoder_A: GPIOB.18 with pinCMx 44 on package pin 15 */
+// pins affected by this interrupt request:["PIN_M0_Encoder_A","PIN_M0_Encoder_B"]
+#define MOTOR_0_Encoder_INT_IRQN                                (GPIOB_INT_IRQn)
+#define MOTOR_0_Encoder_INT_IIDX                (DL_INTERRUPT_GROUP1_IIDX_GPIOB)
+#define MOTOR_0_Encoder_PIN_M0_Encoder_A_IIDX               (DL_GPIO_IIDX_DIO18)
+#define MOTOR_0_Encoder_PIN_M0_Encoder_A_PIN                    (DL_GPIO_PIN_18)
+#define MOTOR_0_Encoder_PIN_M0_Encoder_A_IOMUX                   (IOMUX_PINCM44)
+/* Defines for PIN_M0_Encoder_B: GPIOB.17 with pinCMx 43 on package pin 14 */
+#define MOTOR_0_Encoder_PIN_M0_Encoder_B_IIDX               (DL_GPIO_IIDX_DIO17)
+#define MOTOR_0_Encoder_PIN_M0_Encoder_B_PIN                    (DL_GPIO_PIN_17)
+#define MOTOR_0_Encoder_PIN_M0_Encoder_B_IOMUX                   (IOMUX_PINCM43)
 
 
 /* clang-format on */
@@ -280,6 +376,8 @@ void SYSCFG_DL_SYSCTL_CLK_init(void);
 
 bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 void SYSCFG_DL_SERVO_0_init(void);
+void SYSCFG_DL_MOTOR_init(void);
+void SYSCFG_DL_MOTOR_encoder_init(void);
 void SYSCFG_DL_TASK_init(void);
 void SYSCFG_DL_gyroscope_init(void);
 void SYSCFG_DL_VOFA_UART_1_TI3_init(void);
