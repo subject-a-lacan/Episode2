@@ -2,7 +2,11 @@
 #include "../../Debug/ti_msp_dl_config.h"
 #include "../../delay.h"
 #include "../../uart.h"
+#include "../Tool/task.h"
 #include "../Status/status.h"
+
+// 软件编码器计数，定义于 User/Motor/wheel.c
+extern volatile int32_t sw_encoder_count;
 
 /*
  * @brief LED轮流闪烁测试：三灯依次点亮 500ms，循环往复
@@ -202,3 +206,66 @@ void BUZZER_STATUS_TOGGLE_TEST(void)
     }
     delay_ms(500);
 }
+
+/*
+ * @brief 电机测试：独立于 status 树，直接驱动 motor0/motor3 的 PWM 和方向，
+ *        每隔 100ms 通过指定 PCB 串口 JustFloat 发送两轮编码器值
+ * @param speed0  motor0 PWM 占空比值 (0~8000)，正=正转 负=反转
+ * @param speed3  motor3 PWM 占空比值
+ * @param uart_pcb PCB 串口编号 1~4
+ * @return 无
+ */
+void MOTOR_test(int16_t speed0, int16_t speed3, uint8_t uart_pcb)
+{
+    static uint8_t inited = 0;
+
+    // 首次调用：设置方向和 PWM
+    if (!inited) {
+        inited = 1;
+
+        // motor0 方向: PA15(D1) PA16(D2)
+        if (speed0 >= 0) {
+            DL_GPIO_setPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_1_PIN);
+            DL_GPIO_clearPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_2_PIN);
+        } else {
+            DL_GPIO_clearPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_1_PIN);
+            DL_GPIO_setPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_2_PIN);
+        }
+
+        // motor3 方向: PA25(D1) PB25(D2)
+        if (speed3 >= 0) {
+            DL_GPIO_setPins(MOTOR_3_dir_PIN_M3_dir_1_PORT, MOTOR_3_dir_PIN_M3_dir_1_PIN);
+            DL_GPIO_clearPins(MOTOR_3_dir_PIN_M3_dir_2_PORT, MOTOR_3_dir_PIN_M3_dir_2_PIN);
+        } else {
+            DL_GPIO_clearPins(MOTOR_3_dir_PIN_M3_dir_1_PORT, MOTOR_3_dir_PIN_M3_dir_1_PIN);
+            DL_GPIO_setPins(MOTOR_3_dir_PIN_M3_dir_2_PORT, MOTOR_3_dir_PIN_M3_dir_2_PIN);
+        }
+
+        // PWM: motor0 TIMA0 ch2 PB12 / motor3 TIMA0 ch1 PB9
+        DL_TimerA_setCaptureCompareValue(MOTOR_INST,
+            (uint16_t)(speed0 >= 0 ? speed0 : -speed0), DL_TIMER_CC_2_INDEX);
+        DL_TimerA_setCaptureCompareValue(MOTOR_INST,
+            (uint16_t)(speed3 >= 0 ? speed3 : -speed3), DL_TIMER_CC_1_INDEX);
+    }
+
+    // 每 100ms 发送编码器值
+    PERIODIC_START(motor_send, 100)
+        // 选择 PCB 串口
+        UART_Regs *uart;
+        switch (uart_pcb) {
+        case 1:  uart = VOFA_UART_1_TI3_INST; break;
+        case 2:  uart = UART_2_TI_2_INST;     break;
+        case 3:  uart = UART_3_TI_1_INST;     break;
+        case 4:  uart = UART_4_TI_0_INST;     break;
+        default: uart = VOFA_UART_1_TI3_INST; break;
+        }
+
+        float ch[2] = {
+            (float)sw_encoder_count,
+            (float)(MOTOR_encoder_INST->COUNTERREGS.CTR)
+        };
+        UART_send_bytes(uart, (uint8_t *)ch, sizeof(ch));
+        uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7f};
+        UART_send_bytes(uart, tail, 4);
+    }
+    PERIODIC_END

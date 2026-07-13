@@ -87,7 +87,7 @@ User/Device/device_test.o: ../User/Device/device_test.c \
  C:/TI/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h \
  ../delay.h ../uart.h \
  ti_msp_dl_config.h \
- ../User/Status/status.h \
+ ../User/Tool/task.h ../User/Status/status.h \
  ../User/Device/button.h \
  ../User/Device/buzzer.h \
  ../User/Device/led.h \
@@ -186,6 +186,7 @@ C:/TI/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
 ../delay.h:
 ../uart.h:
 ti_msp_dl_config.h:
+../User/Tool/task.h:
 ../User/Status/status.h:
 ../User/Device/button.h:
 ../User/Device/buzzer.h:

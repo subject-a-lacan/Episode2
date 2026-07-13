@@ -37,6 +37,7 @@
 #include "lora.h"
 #include "User/Status/status.h"
 #include "User/Device/device_test.h"
+#include "User/Tool/task.h"
 
 int main(void)
 {
@@ -46,17 +47,26 @@ int main(void)
     init_status(&status, 20);
     after_init_state();
     NVIC_EnableIRQ(TASK_INST_INT_IRQN);
+    NVIC_EnableIRQ(MOTOR_0_Encoder_INT_IRQN);
+    DL_GPIO_enableInterrupt(GPIOB, DL_GPIO_PIN_17 | DL_GPIO_PIN_18);
+
+    // 状态树控制电机：motor0 正转 motor3 反转
+    status.state.motion = FIND_LINE;
+    status.state.base_speed =4000;
 
     ESP8266_Init("F521F520","f521f520","192.168.112.73","8080", 4);
     while (1) {
-        // LED_ALL_TEST();       // 三灯轮流闪烁 500ms
-        // BUZZER_1_TEST();      // 蜂鸣器每隔 1s 响一次
-        // KEY_BUTTON_TEST();    // KEY1→LED2  KEY2→LED1
-        // GRAY_ADC_TEST();      // 灰度 8 路 JustFloat → UART3
-        // PCB_UART1_TEST();     // FireWater → PCB串口1(PA14/PA13)
-        // PCB_UART2_TEST();     // FireWater → PCB串口2(PB15/PB16)
-        // PCB_UART3_TEST();     // FireWater → PCB串口3(PB6/PB7)  ← ESP8266
-        // PCB_UART4_TEST();     // FireWater → PCB串口4(PA10/PA11)
-        // LED_STATUS_TOGGLE_TEST(); // 板载LED状态切换测试
+        // 每 200ms 发送两轮编码器值 JustFloat → UART4
+        PERIODIC_START(enc_send, 200)
+        {
+            float ch[2] = {
+                (float)status.motor.wheel[0].cur_speed,
+                (float)status.motor.wheel[3].cur_speed
+            };
+            UART_send_bytes(UART_4_TI_0_INST, (uint8_t *)ch, sizeof(ch));
+            uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7f};
+            UART_send_bytes(UART_4_TI_0_INST, tail, 4);
+        }
+        PERIODIC_END
     }
 }

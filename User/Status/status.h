@@ -23,26 +23,10 @@ typedef struct STATUS_PID {
   float angle_output_limit;  // 角度环输出限幅, 默认25, 掉头时可放大
 } STATUS_PID;
 
-typedef struct CONTROL_PARAM {
-  PID follow_line_pid;
-  PID keep_angle_pid;
-  PID wheel_left_pid;
-  PID wheel_right_pid;
-  float ff_offset;
-  float ff_k;
-  float ff_min;
-  float ff_offset_r;
-  float ff_k_r;
-  float ff_min_r;
-} CONTROL_PARAM;
-
 typedef enum MOTION_STATION {
   STOP,
   KEEP_ANGLE,
   FIND_LINE,
-  MOTOR_TEST,
-  BALANCE,
-  STRAIGHT,
 } MOTION_STATION;
 /*
  * @brief 传感器结构体

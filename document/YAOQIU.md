@@ -1,1 +1,1 @@
-现在开始移植电机相关代码 注意：1.这次用的电机只用MOTOR0和MOTOR3 而不是之前代码的MOTOR0和MOTOR1  2.只需要移植MOTOR3部分的代码，因为只有MOTOR3有硬件编码器！！！3.简单来说  编码器  电机 PID的部分都需要移植  开始干吧
+现在要求按照MSPM_software_encoder.md里的要求开始写软件编码器的代码  开始写吧  最终需要在set_wheel_dir driver_wheel等代码中并入wheel0  要求接口的名字格式完全一致（实现肯定不一致 因为用的是软件编码器

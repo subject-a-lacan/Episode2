@@ -3,54 +3,74 @@
 #include "../Tool/math_tool.h"
 #include "../Status/status.h"
 
-static float wheel_ff_offset[4] = {200.68f, 107.12f, 200.68f, 107.12f};
-static float wheel_ff_k[4] = {47.24f, 46.27f, 47.24f, 46.27f};
-static float wheel_ff_min[4] = {250.0f, 260.0f, 250.0f, 260.0f};
+#define ENCODER_MIDPOINT 30000
 
-static uint16_t prev_encoder_cnt = 0;  // 仅 motor3 使用
+/* ── 软件编码器 (motor0: PB18=A PB17=B) ── */
+volatile int32_t sw_encoder_count = 0;
+static volatile uint8_t sw_last_state = 0;
+static volatile uint32_t sw_error_count = 0;
+static int32_t sw_last_count = 0;
 
-static uint8_t wheel_ff_index(uint8_t which) {
-  if (which < 1 || which > 4) return 0;
-  return which - 1;
+static const int8_t encoder_table[16] = {
+     0,-1, 1, 0,
+     1, 0, 0,-1,
+    -1, 0, 0, 1,
+     0, 1,-1, 0
+};
+
+void GROUP1_IRQHandler(void)
+{
+    DL_GPIO_IIDX iidx = DL_GPIO_getPendingInterrupt(GPIOB);
+    if (iidx == MOTOR_0_Encoder_PIN_M0_Encoder_A_IIDX
+        || iidx == MOTOR_0_Encoder_PIN_M0_Encoder_B_IIDX) {
+        uint8_t A = DL_GPIO_readPins(MOTOR_0_Encoder_PORT,
+            MOTOR_0_Encoder_PIN_M0_Encoder_A_PIN) ? 1 : 0;
+        uint8_t B = DL_GPIO_readPins(MOTOR_0_Encoder_PORT,
+            MOTOR_0_Encoder_PIN_M0_Encoder_B_PIN) ? 1 : 0;
+        uint8_t current = (A << 1) | B;
+        int8_t delta = encoder_table[(sw_last_state << 2) | current];
+        sw_encoder_count += delta;
+        if (delta == 0 && current != sw_last_state) {
+            sw_error_count++;
+        }
+        sw_last_state = current;
+    }
+    DL_GPIO_clearInterruptStatus(GPIOB,
+        DL_GPIO_PIN_18 | DL_GPIO_PIN_17);
 }
 
-void set_wheel_ff_param(float offset, float k, float min_pwm) {
-  for (uint8_t i = 0; i < 4; i++) {
-    wheel_ff_offset[i] = offset;
-    wheel_ff_k[i] = k;
-    wheel_ff_min[i] = min_pwm;
-  }
+static void init_sw_encoder(void)
+{
+    // syscfg 生成的 initDigitalInputFeatures 用了 WAKEUP_DISABLE，需手动开
+    DL_GPIO_enableWakeUp(MOTOR_0_Encoder_PIN_M0_Encoder_A_IOMUX);
+    DL_GPIO_enableWakeUp(MOTOR_0_Encoder_PIN_M0_Encoder_B_IOMUX);
+    // PB17/PB18 引脚号 16-31，中断极性走 Upper 寄存器
+    DL_GPIO_setUpperPinsPolarity(GPIOB,
+        DL_GPIO_PIN_17_EDGE_RISE_FALL | DL_GPIO_PIN_18_EDGE_RISE_FALL);
+
+    uint8_t A = DL_GPIO_readPins(MOTOR_0_Encoder_PORT,
+        MOTOR_0_Encoder_PIN_M0_Encoder_A_PIN) ? 1 : 0;
+    uint8_t B = DL_GPIO_readPins(MOTOR_0_Encoder_PORT,
+        MOTOR_0_Encoder_PIN_M0_Encoder_B_PIN) ? 1 : 0;
+    sw_last_state = (A << 1) | B;
+    sw_encoder_count = 0;
+    sw_last_count = 0;
+    sw_error_count = 0;
 }
 
-void set_wheel_ff_param_by_which(uint8_t which, float offset, float k, float min_pwm) {
-  uint8_t index = wheel_ff_index(which);
-  wheel_ff_offset[index] = offset;
-  wheel_ff_k[index] = k;
-  wheel_ff_min[index] = min_pwm;
-}
-
-void set_wheel_ff_offset_by_which(uint8_t which, float offset) {
-  wheel_ff_offset[wheel_ff_index(which)] = offset;
-}
-
-void set_wheel_ff_k_by_which(uint8_t which, float k) {
-  wheel_ff_k[wheel_ff_index(which)] = k;
-}
-
-void set_wheel_ff_min_by_which(uint8_t which, float min_pwm) {
-  wheel_ff_min[wheel_ff_index(which)] = min_pwm;
-}
+/* ── 轮速读取 ── */
 
 int16_t get_wheel_speed(WHEEL *wheel) {
-  if (wheel->which == 4) {  // motor3 硬件 QEI TIMG8
-    uint16_t cur = DL_TimerG_getCaptureCompareCount(MOTOR_encoder_INST,
-        DL_TIMER_CC_0_INDEX);
-    int16_t delta = (int16_t)(cur - prev_encoder_cnt);
-    prev_encoder_cnt = cur;
-    return delta * wheel->dir;
+  if (wheel->which == 1) {  // motor0 软件编码器
+    int32_t cur = sw_encoder_count;
+    int16_t speed = (int16_t)(cur - sw_last_count);
+    sw_last_count = cur;
+    return speed * wheel->dir;
   }
-  // motor0 无硬件编码器
-  return 0;
+  // motor3 硬件 QEI TIMG8 — 中点复位法
+  int16_t speed = (int16_t)(MOTOR_encoder_INST->COUNTERREGS.CTR - ENCODER_MIDPOINT);
+  MOTOR_encoder_INST->COUNTERREGS.CTR = ENCODER_MIDPOINT;
+  return speed * wheel->dir;
 }
 
 /*
@@ -60,7 +80,7 @@ int16_t get_wheel_speed(WHEEL *wheel) {
  * @return 无
  * @note TB6612
  */
-void set_wheel_dir(WHEEL *wheel, int16_t trust) {
+static void set_wheel_dir(WHEEL *wheel, int16_t trust) {
   if (wheel->which == 1) {  // motor0: PA15(D1) PA16(D2)
     if (wheel->trust * wheel->dir > 0) {
       DL_GPIO_setPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_1_PIN);
@@ -69,7 +89,7 @@ void set_wheel_dir(WHEEL *wheel, int16_t trust) {
       DL_GPIO_clearPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_1_PIN);
       DL_GPIO_setPins(MOTOR_0_dir_PORT, MOTOR_0_dir_PIN_M0_dir_2_PIN);
     }
-  } else if (wheel->which == 4) {  // motor3: PA25(D1) PB25(D2)
+  } else {  // motor3: PA25(D1) PB25(D2)
     if (wheel->trust * wheel->dir > 0) {
       DL_GPIO_setPins(MOTOR_3_dir_PIN_M3_dir_1_PORT, MOTOR_3_dir_PIN_M3_dir_1_PIN);
       DL_GPIO_clearPins(MOTOR_3_dir_PIN_M3_dir_2_PORT, MOTOR_3_dir_PIN_M3_dir_2_PIN);
@@ -91,38 +111,25 @@ void driver_wheel(WHEEL *wheel) {
     wheel->trust = 0;
     if (wheel->which == 1) {
       DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_2_INDEX);
-    } else if (wheel->which == 4) {
+    } else {
       DL_TimerA_setCaptureCompareValue(MOTOR_INST, 0, DL_TIMER_CC_1_INDEX);
     }
     return;
   }
 
-  // Feedforward
-  uint8_t ff_index = wheel_ff_index(wheel->which);
-  float ff_abs = wheel_ff_offset[ff_index] + wheel_ff_k[ff_index] * ABS(wheel->tar_speed);
-  if (ff_abs < wheel_ff_min[ff_index]) ff_abs = wheel_ff_min[ff_index];
-  float ff;
-  if (wheel->tar_speed > 0)      ff = ff_abs;
-  else if (wheel->tar_speed < 0) ff = -ff_abs;
-  else                           ff = 0;
-
   float pid_out = compute_pid(&wheel->wheel_pid, wheel->tar_speed - wheel->cur_speed);
-  wheel->trust = (int16_t)(ff + pid_out);
+  wheel->trust = (int16_t)pid_out;
   wheel->trust = CONFINE(wheel->trust, -TRUST_CONFINE, TRUST_CONFINE);
 
   if (wheel->tar_speed == 0 && ABS(wheel->cur_speed) < 2) {
     wheel->trust = 0;
   }
 
-  if (ABS(wheel->cur_speed) < 4 && status.state.motion != KEEP_ANGLE) {
-    wheel->trust = CONFINE(wheel->trust, -1500, 1500);
-  }
-
   set_wheel_dir(wheel, wheel->trust);
-  // 输出PWM
+  // 输出PWM: motor0 TIMA0 ch2 PB12 / motor3 TIMA0 ch1 PB9
   if (wheel->which == 1) {
     DL_TimerA_setCaptureCompareValue(MOTOR_INST, ABS(wheel->trust), DL_TIMER_CC_2_INDEX);
-  } else if (wheel->which == 4) {
+  } else {
     DL_TimerA_setCaptureCompareValue(MOTOR_INST, ABS(wheel->trust), DL_TIMER_CC_1_INDEX);
   }
 
@@ -144,9 +151,10 @@ void init_wheel(WHEEL *wheel, uint8_t which, int8_t dir) {
   wheel->dir = dir;
   wheel->wheel_pid = init_pid(8, 0, 0, 8, 100, 0.50f);
 
-  if (wheel->which == 4) {
-    prev_encoder_cnt = DL_TimerG_getCaptureCompareCount(MOTOR_encoder_INST,
-        DL_TIMER_CC_0_INDEX);
+  if (wheel->which == 1) {
+    init_sw_encoder();
+  } else {
+    MOTOR_encoder_INST->COUNTERREGS.CTR = ENCODER_MIDPOINT;
   }
 
   return;

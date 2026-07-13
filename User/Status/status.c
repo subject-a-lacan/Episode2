@@ -10,13 +10,9 @@
 
 STATUS status;
 
-int16_t cmd_speed = 0;
-int32_t rw_time_cur = -1;
-int32_t rw_time_tar = -1;
 uint8_t cross_cnt = 0;       // 路口计数器
 uint8_t left_cnt = 0;
 uint8_t cross_delay = 0;     // 路口延时计数器
-uint8_t speed_show_flag = 0; // 显示速度标志位
 
 /**
  * @brief 初始化舵机和轮子
@@ -35,8 +31,8 @@ void init_motor() {
   init_servo(&status.motor.servo[0], 1, 180);
   init_servo(&status.motor.servo[1], 2, 270);
 
-  init_wheel(&status.motor.wheel[0], 1, -1);
-  init_wheel(&status.motor.wheel[3], 4, 1);
+  init_wheel(&status.motor.wheel[0], 1, 1);
+  init_wheel(&status.motor.wheel[3], 4, -1);
 
   return;
 }
@@ -128,16 +124,6 @@ void init_status_pid(STATUS *status) {
   status->state.status_pid.angle_output_limit = 25.0f;
 }
 
-static void apply_control_param(STATUS *status, CONTROL_PARAM p) {
-  status->state.status_pid.follow_line_pid = p.follow_line_pid;
-  status->state.status_pid.keep_angle_pid = p.keep_angle_pid;
-  status->motor.wheel[0].wheel_pid = p.wheel_left_pid;
-  status->motor.wheel[3].wheel_pid = p.wheel_right_pid;
-  set_wheel_ff_param_by_which(1, p.ff_offset, p.ff_k, p.ff_min);
-  set_wheel_ff_param_by_which(2, p.ff_offset_r, p.ff_k_r, p.ff_min_r);
-  status->state.status_pid.angle_output_limit = 25.0f;
-}
-
 /**
  * @brief 初始化整棵 status 状态树
  * @param status 状态结构体指针，整车所有状态都会挂在这里
@@ -200,24 +186,13 @@ Road Turn_or_Straight() {
  * @return 无
  */
 void follow_line(STATUS *status) {
-  float diff = compute_pid(&status->state.status_pid.follow_line_pid, status->sensor.gw_analogue.diff);
-  status->motor.wheel[0].tar_speed = status->state.base_speed - (int16_t)diff;
-  status->motor.wheel[3].tar_speed = status->state.base_speed + (int16_t)diff;
+  status->motor.wheel[0].tar_speed = status->state.base_speed;
+  status->motor.wheel[3].tar_speed = -status->state.base_speed;  // motor3 反转
 }
 
 void keep_angle(STATUS *status) {
-  float target = status->state.tar_angle + status->state.initial_angle;  // 目标角度
-  float diff_angle = target - status->state.cur_angle;
-  if (diff_angle > 180.0) {
-    diff_angle -= 360.0;
-  } else if (diff_angle < -180.0) {
-    diff_angle += 360.0;
-  }
-  float diff = compute_pid(&status->state.status_pid.keep_angle_pid, diff_angle);  // PID计算
-  float angle_limit = status->state.status_pid.angle_output_limit;
-  diff = CONFINE(diff, -angle_limit, angle_limit);                                 // 限制速度范围
-  status->motor.wheel[0].tar_speed = status->state.base_speed + (int16_t)diff;
-  status->motor.wheel[3].tar_speed = status->state.base_speed - (int16_t)diff;  // 设置电机速度
+  status->motor.wheel[0].tar_speed = status->state.base_speed;
+  status->motor.wheel[3].tar_speed = -status->state.base_speed;
 }
 
 /*
@@ -228,11 +203,8 @@ void keep_angle(STATUS *status) {
 void update_status(STATUS *status) {
   driver_gw_analogue(&status->sensor.gw_analogue);
 
-  // 电机延后移植，跳过轮速读取
-  // status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
-  // status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
-  // status->motor.wheel[2].cur_speed = get_wheel_speed(&status->motor.wheel[2]);
-  // status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
+  status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
+  status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
 
   driver_button(&status->device.button_D2);
   driver_button(&status->device.button_B11);
@@ -241,30 +213,16 @@ void update_status(STATUS *status) {
 
   if (status->state.motion == FIND_LINE) {
     status->task.stop_cmd = 0;
-    if (!(status->task.armed && status->task.task_running)) {
-      status->state.base_speed = cmd_speed;
-    }
     follow_line(status);
   }
   if (status->state.motion == KEEP_ANGLE) {
     status->task.stop_cmd = 0;
     keep_angle(status);
   }
-  if (status->state.motion == STRAIGHT) {
-    status->task.stop_cmd = 0;
-    status->motor.wheel[0].tar_speed = status->state.base_speed;
-    status->motor.wheel[3].tar_speed = status->state.base_speed;
-  }
   if (status->state.motion == STOP) {
     status->task.stop_cmd = 1;
     status->motor.wheel[0].tar_speed = 0;
     status->motor.wheel[3].tar_speed = 0;
-  }
-  if (status->state.motion == MOTOR_TEST) {
-    status->task.stop_cmd = 0;
-    status->state.base_speed = cmd_speed;
-    status->motor.wheel[0].tar_speed = cmd_speed;
-    status->motor.wheel[3].tar_speed = cmd_speed;
   }
 
   driver_LED(&status->device.led_on_board);
@@ -276,9 +234,8 @@ void update_status(STATUS *status) {
   }
   driver_BUZZER(&status->device.buzzer);
 
-  // 电机延后移植，跳过驱动输出
-  // driver_wheel(&status->motor.wheel[0]);
-  // driver_wheel(&status->motor.wheel[3]);
+  driver_wheel(&status->motor.wheel[0]);
+  driver_wheel(&status->motor.wheel[3]);
 
   return;
 }

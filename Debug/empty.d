@@ -91,7 +91,8 @@ empty.o: ../empty.c \
  ../User/Sensor/gy901.h \
  ../User/Tool/pid.h \
  ../User/Sensor/gw_anagloge.h ../User/Tool/pid.h \
- ../User/Status/Defect.h ../User/Device/device_test.h
+ ../User/Status/Defect.h ../User/Device/device_test.h \
+ ../User/Tool/task.h
 ti_msp_dl_config.h:
 C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
 C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/DeviceFamily.h:
@@ -191,3 +192,4 @@ C:/TI/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
 ../User/Tool/pid.h:
 ../User/Status/Defect.h:
 ../User/Device/device_test.h:
+../User/Tool/task.h:
