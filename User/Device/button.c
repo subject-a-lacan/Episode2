@@ -2,6 +2,7 @@
 #include "ti_msp_dl_config.h"
 #include "../Status/status.h"
 #include "../Sensor/gw_anagloge.h"
+#include "../Sensor/gy901.h"
 
 /*
  * @brief 按键事件业务处理函数（由 driver_button 识别事件后调用）
@@ -10,11 +11,12 @@
  * @return 无
  *@note 按键逻辑（通过 update_status 驱动生效）：
  *       KEY1(PA12) 短按 → 轮换 task_id (1→2→3→4→1) + LED 编码显示
+ *       KEY1(PA12) 长按 → 陀螺仪零偏校准（仅在空闲时）
  *       KEY2(PA29) 短按 → 空闲时置 start_request 启动 / 运行中置 stop_request 退出
  *       KEY2(PA29) 长按 → 灰度传感器校准
  */
 void server_button(BUTTON *button, BUTTON_STATION station) {
-  // KEY1 (which == 2) = PA12: 短按切换任务
+  // KEY1 (which == 2) = PA12: 短按切换任务 / 长按陀螺仪校准
   if (button->which == 2) {
     if (station == BUTTON_UP) {
       if (status.task.task_running == 0) {
@@ -24,6 +26,13 @@ void server_button(BUTTON *button, BUTTON_STATION station) {
         status.task.task_select_request = 1;
         status.device.buzzer.on = 1;
         status.device.buzzer.off_time = status.state.time + 400;
+      }
+    }
+    if (station == BUTTON_LONG) {
+      if (status.task.task_running == 0) {
+        performCaliBias();
+        status.device.buzzer.on = 1;
+        status.device.buzzer.off_time = status.state.time + 1500;
       }
     }
   }

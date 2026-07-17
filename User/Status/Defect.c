@@ -1,4 +1,4 @@
-#include "Defect.h"
+﻿#include "Defect.h"
 #include "status.h"
 #include "../Tool/math_tool.h"
 #include "../../uart.h"
@@ -102,39 +102,50 @@ void task_select(STATUS *status, uint8_t id) {
 }
 
 static void driver_task1(STATUS *status) {
-  static float val0 = 0.0f;
-  static float val1 = -5.0f;
-  static uint8_t tick = 0;
-
   status->task.task_running = 1;
-
-  tick++;
-  if (tick >= 13) {  // 13 × 8ms ≈ 100ms
-    tick = 0;
-
-    float ch[2] = {val0, val1};
-    UART_send_bytes(UART_4_TI_0_INST, (uint8_t *)ch, sizeof(ch));
-    uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7f};
-    UART_send_bytes(UART_4_TI_0_INST, tail, 4);
-
-    val0 += 0.1f;
-    if (val0 > 5.0f) val0 = 0.0f;
-
-    val1 += 0.05f;
-    if (val1 > 0.0f) val1 = -5.0f;
-  }
+  status->state.motion = FIND_LINE;
+  status->state.base_speed = 13;
 }
 
 static void driver_task2(STATUS *status) {
+  static uint8_t tick = 0;
   status->task.task_running = 1;
+
+  tick++;
+  if (tick >= 25) {  // 25 × 8ms = 200ms
+    tick = 0;
+    float ch[8];
+    for (uint8_t i = 0; i < 8; i++) {
+      ch[i] = (status->sensor.gw_analogue.digital_8bit & (1 << i)) ? 1.0f : 0.0f;
+    }
+    // PCB 串口编号改为实际接线对应
+    UART_send_justfloat(8, 1,
+        (double)ch[0], (double)ch[1], (double)ch[2], (double)ch[3],
+        (double)ch[4], (double)ch[5], (double)ch[6], (double)ch[7]);
+  }
 }
 
 static void driver_task3(STATUS *status) {
+  static uint8_t tick = 0;
   status->task.task_running = 1;
+
+  tick++;
+  if (tick >= 25) {  // 25 × 8ms = 200ms
+    tick = 0;
+    float ch[8];
+    for (uint8_t i = 0; i < 8; i++) {
+      ch[i] = (float)status->sensor.gw_analogue.channel[i];
+    }
+    UART_send_justfloat(8, 1,
+        (double)ch[0], (double)ch[1], (double)ch[2], (double)ch[3],
+        (double)ch[4], (double)ch[5], (double)ch[6], (double)ch[7]);
+  }
 }
 
 static void driver_task4(STATUS *status) {
   status->task.task_running = 1;
+  status->state.motion = STRAIGHT;
+  status->state.base_speed = 13;
 }
 
 void update_task_led(STATUS *status) {
@@ -190,3 +201,4 @@ void update_task(STATUS *status) {
       break;
   }
 }
+

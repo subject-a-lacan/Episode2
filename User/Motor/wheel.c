@@ -1,4 +1,4 @@
-#include "wheel.h"
+﻿#include "wheel.h"
 #include "ti_msp_dl_config.h"
 #include "../Tool/math_tool.h"
 #include "../Status/status.h"
@@ -67,18 +67,15 @@ int16_t get_wheel_speed(WHEEL *wheel) {
     sw_last_count = cur;
     return speed * wheel->dir;
   }
-  // motor3 硬件 QEI TIMG8 — 中点复位法
+  // motor3 硬件 QEI TIMG8 — 中点复位法，编码器物理方向与正转相反，取负修正
   int16_t speed = (int16_t)(MOTOR_encoder_INST->COUNTERREGS.CTR - ENCODER_MIDPOINT);
   MOTOR_encoder_INST->COUNTERREGS.CTR = ENCODER_MIDPOINT;
-  return speed * wheel->dir;
+  return -speed * wheel->dir;
 }
 
 /*
- * @brief 设置方向
- * @param wheel 轮子结构体指针
- * @param trust 推力值
- * @return 无
- * @note TB6612
+ * @brief 鐠佸墽鐤嗛弬鐟版倻
+ * @param wheel 鏉烆喖鐡欑紒鎾寸€担鎾村瘹闁? * @param trust 閹恒劌濮忛崐? * @return 閺? * @note TB6612
  */
 static void set_wheel_dir(WHEEL *wheel, int16_t trust) {
   if (wheel->which == 1) {  // motor0: PA15(D1) PA16(D2)
@@ -101,11 +98,7 @@ static void set_wheel_dir(WHEEL *wheel, int16_t trust) {
 }
 
 /*
- * @brief 轮子驱动函数
- * @param wheel 轮子结构体指针
- * @return 无
- * @note 通过PID计算得到推力，并设置电机方向和PWM占空比
- */
+ * @brief 鏉烆喖鐡欐す鍗炲З閸戣姤鏆? * @param wheel 鏉烆喖鐡欑紒鎾寸€担鎾村瘹闁? * @return 閺? * @note 闁俺绻働ID鐠侊紕鐣诲妤€鍩岄幒銊ュ閿涘苯鑻熺拋鍓х枂閻㈠灚婧€閺傜懓鎮滈崪瀛璚M閸楃姷鈹栧В? */
 void driver_wheel(WHEEL *wheel) {
   if (status.task.stop_cmd) {
     wheel->trust = 0;
@@ -137,19 +130,15 @@ void driver_wheel(WHEEL *wheel) {
 }
 
 /*
- * @brief 初始化轮子
- * @param wheel 轮子结构体指针
- * @param which 轮子编号
- * @param dir 方向
- * @return 无
- */
+ * @brief 閸掓繂顫愰崠鏍枂鐎? * @param wheel 鏉烆喖鐡欑紒鎾寸€担鎾村瘹闁? * @param which 鏉烆喖鐡欑紓鏍у娇
+ * @param dir 閺傜懓鎮? * @return 閺? */
 void init_wheel(WHEEL *wheel, uint8_t which, int8_t dir) {
   wheel->which = which;
   wheel->trust = 0;
   wheel->cur_speed = 0;
   wheel->tar_speed = 0;
   wheel->dir = dir;
-  wheel->wheel_pid = init_pid(8, 0, 0, 8, 100, 0.50f);
+  wheel->wheel_pid = init_pid(200, 0, 0, 8, 100, 0.50f);
 
   if (wheel->which == 1) {
     init_sw_encoder();
@@ -159,3 +148,5 @@ void init_wheel(WHEEL *wheel, uint8_t which, int8_t dir) {
 
   return;
 }
+
+

@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include "../Tool/pid.h"
 
-#define TRUST_CONFINE 3000
+#define TRUST_CONFINE 8000
 
 // WHEEL 结构体
 // 挂载于 status motor

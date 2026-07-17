@@ -96,7 +96,8 @@ User/Device/button.o: ../User/Device/button.c ../User/Device/button.h \
  ../User/Sensor/gw_anagloge.h \
  ../User/Tool/pid.h \
  ../User/Status/Defect.h \
- ../User/Sensor/gw_anagloge.h
+ ../User/Sensor/gw_anagloge.h \
+ ../User/Sensor/gy901.h
 ../User/Device/button.h:
 ti_msp_dl_config.h:
 C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
@@ -194,3 +195,4 @@ C:/TI/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
 ../User/Tool/pid.h:
 ../User/Status/Defect.h:
 ../User/Sensor/gw_anagloge.h:
+../User/Sensor/gy901.h:

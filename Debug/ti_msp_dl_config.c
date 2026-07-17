@@ -196,7 +196,9 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
 
     DL_GPIO_initDigitalOutput(LED_2_PIN_1_IOMUX);
 
-    DL_GPIO_initDigitalOutput(BUZZER_PIN_BUZZER_IOMUX);
+    DL_GPIO_initDigitalOutputFeatures(BUZZER_PIN_BUZZER_IOMUX,
+		 DL_GPIO_INVERSION_DISABLE, DL_GPIO_RESISTOR_PULL_DOWN,
+		 DL_GPIO_DRIVE_STRENGTH_LOW, DL_GPIO_HIZ_DISABLE);
 
     DL_GPIO_initDigitalOutput(AD0_PIN_AD0_IOMUX);
 
@@ -658,12 +660,16 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_2_TI_2_init(void)
     DL_UART_Main_init(UART_2_TI_2_INST, (DL_UART_Main_Config *) &gUART_2_TI_2Config);
     /*
      * Configure baud rate by setting oversampling and baud rate divisors.
-     *  Target baud rate: 115200
-     *  Actual baud rate: 115190.78
+     *  Target baud rate: 230400
+     *  Actual baud rate: 230547.55
      */
     DL_UART_Main_setOversampling(UART_2_TI_2_INST, DL_UART_OVERSAMPLING_RATE_16X);
-    DL_UART_Main_setBaudRateDivisor(UART_2_TI_2_INST, UART_2_TI_2_IBRD_40_MHZ_115200_BAUD, UART_2_TI_2_FBRD_40_MHZ_115200_BAUD);
+    DL_UART_Main_setBaudRateDivisor(UART_2_TI_2_INST, UART_2_TI_2_IBRD_40_MHZ_230400_BAUD, UART_2_TI_2_FBRD_40_MHZ_230400_BAUD);
 
+
+    /* Configure Interrupts */
+    DL_UART_Main_enableInterrupt(UART_2_TI_2_INST,
+                                 DL_UART_MAIN_INTERRUPT_RX);
 
 
     DL_UART_Main_enable(UART_2_TI_2_INST);
@@ -743,6 +749,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_GRAY_ADC_init(void)
     DL_ADC12_configConversionMem(GRAY_ADC_INST, GRAY_ADC_ADCMEM_0,
         DL_ADC12_INPUT_CHAN_7, DL_ADC12_REFERENCE_VOLTAGE_VDDA, DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP0, DL_ADC12_AVERAGING_MODE_DISABLED,
         DL_ADC12_BURN_OUT_SOURCE_DISABLED, DL_ADC12_TRIGGER_MODE_AUTO_NEXT, DL_ADC12_WINDOWS_COMP_MODE_DISABLED);
+    DL_ADC12_setSampleTime0(GRAY_ADC_INST,16);
+    DL_ADC12_setSampleTime1(GRAY_ADC_INST,0);
     DL_ADC12_enableConversions(GRAY_ADC_INST);
 }
 

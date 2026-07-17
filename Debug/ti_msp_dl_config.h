@@ -205,9 +205,9 @@ bool SYSCFG_DL_SYSCTL_SYSPLL_init(void);
 #define GPIO_UART_2_TI_2_IOMUX_TX                                (IOMUX_PINCM32)
 #define GPIO_UART_2_TI_2_IOMUX_RX_FUNC                 IOMUX_PINCM33_PF_UART2_RX
 #define GPIO_UART_2_TI_2_IOMUX_TX_FUNC                 IOMUX_PINCM32_PF_UART2_TX
-#define UART_2_TI_2_BAUD_RATE                                           (115200)
-#define UART_2_TI_2_IBRD_40_MHZ_115200_BAUD                                 (21)
-#define UART_2_TI_2_FBRD_40_MHZ_115200_BAUD                                 (45)
+#define UART_2_TI_2_BAUD_RATE                                           (230400)
+#define UART_2_TI_2_IBRD_40_MHZ_230400_BAUD                                 (10)
+#define UART_2_TI_2_FBRD_40_MHZ_230400_BAUD                                 (54)
 /* Defines for UART_3_TI_1 */
 #define UART_3_TI_1_INST                                                   UART1
 #define UART_3_TI_1_INST_FREQUENCY                                      40000000

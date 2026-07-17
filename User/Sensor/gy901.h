@@ -23,11 +23,13 @@ enum gyroscope {
   gyr_z_yaw = 0x3F,
 };
 
-extern volatile uint8_t gyro_dma_ready;
-extern volatile uint8_t gyro_dma_busy;
-
+void init_gyr(GYR *gyr);
 int32_t get_gyr_raw_data_dma(void *i2c, GYR *gyr);
 float get_gyr_value(GYR *gyr, enum gyroscope key);
-void init_gyr(GYR *gyr);
+
+void sendCaliYawCommand(void);
+void performCaliBias(void);
+float GyroZ(void);
+float Yaw(void);
 
 #endif  // __GY901_H__

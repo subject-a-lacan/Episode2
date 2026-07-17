@@ -27,6 +27,7 @@ typedef enum MOTION_STATION {
   STOP,
   KEEP_ANGLE,
   FIND_LINE,
+  STRAIGHT,
 } MOTION_STATION;
 /*
  * @brief 传感器结构体

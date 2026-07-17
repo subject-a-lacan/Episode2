@@ -10,9 +10,9 @@
 
 STATUS status;
 
-uint8_t cross_cnt = 0;       // 路口计数器
-uint8_t left_cnt = 0;
-uint8_t cross_delay = 0;     // 路口延时计数器
+extern uint8_t cross_cnt;       // 定义于 gw_analogue.c
+extern uint8_t left_cnt;        // 定义于 gw_analogue.c
+uint8_t cross_delay = 0;        // 路口延时计数器
 
 /**
  * @brief 初始化舵机和轮子
@@ -32,7 +32,7 @@ void init_motor() {
   init_servo(&status.motor.servo[1], 2, 270);
 
   init_wheel(&status.motor.wheel[0], 1, 1);
-  init_wheel(&status.motor.wheel[3], 4, -1);
+  init_wheel(&status.motor.wheel[3], 4, 1);
 
   return;
 }
@@ -102,7 +102,7 @@ void init_state(STATUS *status, uint8_t T) {
 
   status->state.gw_8bit = 0x00;
 
-  status->state.base_speed = 0;
+  status->state.base_speed = 8;
 
   status->state.motion = STOP;
 
@@ -119,9 +119,9 @@ void init_state(STATUS *status, uint8_t T) {
  *       初始化保角 PID，这几个数字决定转向纠偏力度和稳定性，后续都可调
  */
 void init_status_pid(STATUS *status) {
-  status->state.status_pid.follow_line_pid = init_pid(1.8, 0.006, 0.4, 8,1, 0.0f);
-  status->state.status_pid.keep_angle_pid = init_pid(1.2, 0.4, 0, 8,1, 0.0f);
-  status->state.status_pid.angle_output_limit = 25.0f;
+  status->state.status_pid.follow_line_pid = init_pid(0.1, 0, 0, 8,1, 0.0f);
+  status->state.status_pid.keep_angle_pid = init_pid(0.15, 0, 0, 8,1, 0.0f);
+  status->state.status_pid.angle_output_limit = 15.0f;
 }
 
 /**
@@ -186,13 +186,24 @@ Road Turn_or_Straight() {
  * @return 无
  */
 void follow_line(STATUS *status) {
-  status->motor.wheel[0].tar_speed = status->state.base_speed;
-  status->motor.wheel[3].tar_speed = -status->state.base_speed;  // motor3 反转
+  float diff = compute_pid(&status->state.status_pid.follow_line_pid, status->sensor.gw_analogue.diff);
+  status->motor.wheel[0].tar_speed = status->state.base_speed - (int16_t)diff;
+  status->motor.wheel[3].tar_speed = status->state.base_speed + (int16_t)diff;
 }
 
 void keep_angle(STATUS *status) {
-  status->motor.wheel[0].tar_speed = status->state.base_speed;
-  status->motor.wheel[3].tar_speed = -status->state.base_speed;
+  float target = status->state.tar_angle + status->state.initial_angle;
+  float diff_angle = target - status->state.cur_angle;
+  if (diff_angle > 180.0) {
+    diff_angle -= 360.0;
+  } else if (diff_angle < -180.0) {
+    diff_angle += 360.0;
+  }
+  float diff = compute_pid(&status->state.status_pid.keep_angle_pid, diff_angle);
+  float angle_limit = status->state.status_pid.angle_output_limit;
+  diff = CONFINE(diff, -angle_limit, angle_limit);
+  status->motor.wheel[0].tar_speed = status->state.base_speed + (int16_t)diff;
+  status->motor.wheel[3].tar_speed = status->state.base_speed - (int16_t)diff;
 }
 
 /*
@@ -206,6 +217,8 @@ void update_status(STATUS *status) {
   status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
   status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
 
+  status->state.cur_angle = get_gyr_value(&status->sensor.gy901, gyr_z_yaw);
+
   driver_button(&status->device.button_D2);
   driver_button(&status->device.button_B11);
 
@@ -218,6 +231,11 @@ void update_status(STATUS *status) {
   if (status->state.motion == KEEP_ANGLE) {
     status->task.stop_cmd = 0;
     keep_angle(status);
+  }
+  if (status->state.motion == STRAIGHT) {
+    status->task.stop_cmd = 0;
+    status->motor.wheel[0].tar_speed = status->state.base_speed;
+    status->motor.wheel[3].tar_speed = status->state.base_speed;
   }
   if (status->state.motion == STOP) {
     status->task.stop_cmd = 1;
@@ -249,5 +267,6 @@ void driver_status(STATUS *status) {
  * @return 无
  */
 void after_init_state() {
+  sendCaliYawCommand();
   status.state.initial_angle = get_gyr_value(&status.sensor.gy901, gyr_z_yaw);
 }
