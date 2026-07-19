@@ -1,7 +1,7 @@
 ******************************************************************************
             TI ARM Clang Linker PC v4.0.4                      
 ******************************************************************************
->> Linked Fri Jul 17 20:15:33 2026
+>> Linked Sun Jul 19 20:19:30 2026
 
 OUTPUT FILE NAME:   <Episode2.out>
 ENTRY POINT SYMBOL: "_c_int00_noargs"  address: 000047b1
@@ -322,41 +322,41 @@ section   page    origin      length       input sections
                   000053e8    00000080     libc.a : strtod.c.obj (.rodata.digits)
                   00005468    00000048            : strtod.c.obj (.rodata.powerof10)
                   000054b0    00000028     ti_msp_dl_config.o (.rodata.gSYSPLLConfig)
-                  000054d8    0000001c     lora.o (.rodata.str1.5598192210034857555.1)
-                  000054f4    00000015     lora.o (.rodata.str1.12673787185497658884.1)
-                  00005509    00000003     ti_msp_dl_config.o (.rodata.gMOTORClockConfig)
-                  0000550c    00000014     ti_msp_dl_config.o (.rodata.gTASKTimerConfig)
-                  00005520    00000011     libc.a : _printfi.c.obj (.rodata.str1.15363888844622738466.1)
-                  00005531    00000010     wheel.o (.rodata.encoder_table)
-                  00005541    0000000f     empty.o (.rodata.str1.14685083708502177989.1)
-                  00005550    0000000f     lora.o (.rodata.str1.4711090020022905123.1)
-                  0000555f    0000000e     lora.o (.rodata.str1.13787236726260055246.1)
-                  0000556d    0000000e     lora.o (.rodata.str1.3211757534753543504.1)
-                  0000557b    0000000d     lora.o (.rodata.str1.3727765837203776931.1)
-                  00005588    0000000a     ti_msp_dl_config.o (.rodata.gUART_2_TI_2Config)
-                  00005592    0000000a     ti_msp_dl_config.o (.rodata.gUART_3_TI_1Config)
-                  0000559c    0000000a     ti_msp_dl_config.o (.rodata.gUART_4_TI_0Config)
-                  000055a6    0000000a     ti_msp_dl_config.o (.rodata.gVOFA_UART_1_TI3Config)
-                  000055b0    00000009     empty.o (.rodata.str1.254342170260855183.1)
-                  000055b9    00000009     lora.o (.rodata.str1.8496335752537999161.1)
-                  000055c2    00000009     empty.o (.rodata.str1.9517790425240694019.1)
-                  000055cb    00000001     --HOLE-- [fill = 0]
-                  000055cc    00000008     ti_msp_dl_config.o (.rodata.gGRAY_ADCClockConfig)
-                  000055d4    00000008     ti_msp_dl_config.o (.rodata.gMOTORConfig)
-                  000055dc    00000008     ti_msp_dl_config.o (.rodata.gSERVO_0Config)
-                  000055e4    00000008     ti_msp_dl_config.o (.rodata.gVREFConfig)
-                  000055ec    00000005     gy901.o (.rodata.Key)
-                  000055f1    00000005     gy901.o (.rodata.Save)
-                  000055f6    00000005     gy901.o (.rodata.Yaw_Zero)
-                  000055fb    00000005     empty.o (.rodata.str1.17669528882079347314.1)
-                  00005600    00000003     ti_msp_dl_config.o (.rodata.gMOTOR_encoderClockConfig)
-                  00005603    00000003     ti_msp_dl_config.o (.rodata.gSERVO_0ClockConfig)
-                  00005606    00000003     ti_msp_dl_config.o (.rodata.gTASKClockConfig)
-                  00005609    00000002     ti_msp_dl_config.o (.rodata.gUART_3_TI_1ClockConfig)
-                  0000560b    00000002     ti_msp_dl_config.o (.rodata.gUART_4_TI_0ClockConfig)
-                  0000560d    00000002     ti_msp_dl_config.o (.rodata.gVOFA_UART_1_TI3ClockConfig)
-                  0000560f    00000002     ti_msp_dl_config.o (.rodata.ggyroscopeClockConfig)
-                  00005611    0000000f     --HOLE-- [fill = 0]
+                  000054d8    00000023     lora.o (.rodata.str1.5598192210034857555.1)
+                  000054fb    00000015     lora.o (.rodata.str1.12673787185497658884.1)
+                  00005510    00000014     ti_msp_dl_config.o (.rodata.gTASKTimerConfig)
+                  00005524    00000011     libc.a : _printfi.c.obj (.rodata.str1.15363888844622738466.1)
+                  00005535    00000010     wheel.o (.rodata.encoder_table)
+                  00005545    0000000f     empty.o (.rodata.str1.14685083708502177989.1)
+                  00005554    0000000f     lora.o (.rodata.str1.4711090020022905123.1)
+                  00005563    0000000e     lora.o (.rodata.str1.13787236726260055246.1)
+                  00005571    0000000e     lora.o (.rodata.str1.3211757534753543504.1)
+                  0000557f    0000000d     lora.o (.rodata.str1.3727765837203776931.1)
+                  0000558c    0000000a     ti_msp_dl_config.o (.rodata.gUART_2_TI_2Config)
+                  00005596    0000000a     ti_msp_dl_config.o (.rodata.gUART_3_TI_1Config)
+                  000055a0    0000000a     ti_msp_dl_config.o (.rodata.gUART_4_TI_0Config)
+                  000055aa    0000000a     ti_msp_dl_config.o (.rodata.gVOFA_UART_1_TI3Config)
+                  000055b4    00000009     empty.o (.rodata.str1.254342170260855183.1)
+                  000055bd    00000009     lora.o (.rodata.str1.8496335752537999161.1)
+                  000055c6    00000009     empty.o (.rodata.str1.9517790425240694019.1)
+                  000055cf    00000001     --HOLE-- [fill = 0]
+                  000055d0    00000008     ti_msp_dl_config.o (.rodata.gGRAY_ADCClockConfig)
+                  000055d8    00000008     ti_msp_dl_config.o (.rodata.gMOTORConfig)
+                  000055e0    00000008     ti_msp_dl_config.o (.rodata.gSERVO_0Config)
+                  000055e8    00000008     ti_msp_dl_config.o (.rodata.gVREFConfig)
+                  000055f0    00000005     gy901.o (.rodata.Key)
+                  000055f5    00000005     gy901.o (.rodata.Save)
+                  000055fa    00000005     gy901.o (.rodata.Yaw_Zero)
+                  000055ff    00000005     empty.o (.rodata.str1.17669528882079347314.1)
+                  00005604    00000003     ti_msp_dl_config.o (.rodata.gMOTORClockConfig)
+                  00005607    00000003     ti_msp_dl_config.o (.rodata.gMOTOR_encoderClockConfig)
+                  0000560a    00000003     ti_msp_dl_config.o (.rodata.gSERVO_0ClockConfig)
+                  0000560d    00000003     ti_msp_dl_config.o (.rodata.gTASKClockConfig)
+                  00005610    00000002     ti_msp_dl_config.o (.rodata.gUART_3_TI_1ClockConfig)
+                  00005612    00000002     ti_msp_dl_config.o (.rodata.gUART_4_TI_0ClockConfig)
+                  00005614    00000002     ti_msp_dl_config.o (.rodata.gVOFA_UART_1_TI3ClockConfig)
+                  00005616    00000002     ti_msp_dl_config.o (.rodata.ggyroscopeClockConfig)
+                  00005618    00000008     --HOLE-- [fill = 0]
 
 .init_array 
 *          0    00000000    00000000     UNINITIALIZED
@@ -410,11 +410,11 @@ MODULE SUMMARY
        ti_msp_dl_config.o             4122    154       584    
        uart.o                         1066    0         24     
        empty.o                        480     38        4      
-       lora.o                         332     114       0      
+       lora.o                         332     121       0      
        startup_mspm0g350x_ticlang.o   8       192       0      
        delay.o                        28      0         0      
     +--+------------------------------+-------+---------+---------+
-       Total:                         6036    498       612    
+       Total:                         6036    505       612    
                                                                
     .\User\Device\
        button.o                       758     0         0      
@@ -518,7 +518,7 @@ MODULE SUMMARY
        Stack:                         0       0         512    
        Linker Generated:              0       73        0      
     +--+------------------------------+-------+---------+---------+
-       Grand Total:                   20984   1081      1837   
+       Grand Total:                   20984   1088      1837   
 
 
 LINKER GENERATED COPY TABLES

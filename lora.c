@@ -42,10 +42,10 @@ void ESP8266_Init(char *ssid, char *pwd, char *ip, char *port, uint8_t uart_pcb)
     UART_send_bytes(uart, (uint8_t*)"AT+CIPMUX=0\r\n", 13);
     delay_ms(100);
 
-    // 4. Establish TCP connection
-    sprintf(buf, "AT+CIPSTART=\"TCP\",\"%s\",%s\r\n", ip, port);
+    // 4. Establish UDP connection
+    sprintf(buf, "AT+CIPSTART=\"UDP\",\"%s\",%s,8080,0\r\n", ip, port);
     UART_send_bytes(uart, (uint8_t*)buf, strlen(buf));
-    delay_ms(6000);
+    delay_ms(2000);
 
     // 5. Enable transparent mode and start sending
     UART_send_bytes(uart, (uint8_t*)"AT+CIPMODE=1\r\n", 14);

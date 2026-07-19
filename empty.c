@@ -53,7 +53,7 @@ int main(void)
 
     // 状态树控制电机：motor0 正转 motor3 反转
 
-    ESP8266_Init("F521F520","f521f520","192.168.112.73","8080", 1);
+    ESP8266_Init("F521F520","f521f520","192.168.112.73","8081", 1);
     while (1) {
         // 每 100ms 打印调试数据 → UART1 JustFloat
         // fmt: follow_in, follow_out, follow_target, tar0, cur0, trust0, tar3, cur3, trust3
