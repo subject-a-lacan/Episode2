@@ -97,7 +97,6 @@ void init_state(STATUS *status, uint8_t T) {
   status->state.T = T;
   status->state.time = 0;
   status->state.motion = STOP;
-  status->state.cur_angle = 0;
   status->state.tar_angle = 90;
 
   status->state.gw_8bit = 0x00;
@@ -193,7 +192,7 @@ void follow_line(STATUS *status) {
 
 void keep_angle(STATUS *status) {
   float target = status->state.tar_angle + status->state.initial_angle;
-  float diff_angle = target - status->state.cur_angle;
+  float diff_angle = target - status->sensor.gy901.yaw;
   if (diff_angle > 180.0) {
     diff_angle -= 360.0;
   } else if (diff_angle < -180.0) {
@@ -217,7 +216,7 @@ void update_status(STATUS *status) {
   status->motor.wheel[0].cur_speed = get_wheel_speed(&status->motor.wheel[0]);
   status->motor.wheel[3].cur_speed = get_wheel_speed(&status->motor.wheel[3]);
 
-  status->state.cur_angle = get_gyr_value(&status->sensor.gy901, gyr_z_yaw);
+  update_gyr(&status->sensor.gy901);
 
   driver_button(&status->device.button_D2);
   driver_button(&status->device.button_B11);
@@ -268,5 +267,6 @@ void driver_status(STATUS *status) {
  */
 void after_init_state() {
   sendCaliYawCommand();
-  status.state.initial_angle = get_gyr_value(&status.sensor.gy901, gyr_z_yaw);
+  update_gyr(&status.sensor.gy901);
+  status.state.initial_angle = status.sensor.gy901.yaw;
 }

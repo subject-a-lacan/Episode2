@@ -29,6 +29,9 @@ ORDERED_OBJS += \
 "./User/Status/status.o" \
 "./User/Tool/array.o" \
 "./User/Tool/pid.o" \
+"./User/Yuntai/Emm_v5.o" \
+"./User/Yuntai/datou.o" \
+"./User/Yuntai/yuntai.o" \
 $(GEN_CMDS__FLAG) \
 -Wl,-ldevice.cmd.genlibs \
 -Wl,-llibc.a \
@@ -47,6 +50,7 @@ RMDIR := RMDIR /S/Q
 -include User/Sensor/subdir_vars.mk
 -include User/Status/subdir_vars.mk
 -include User/Tool/subdir_vars.mk
+-include User/Yuntai/subdir_vars.mk
 -include subdir_rules.mk
 -include User/Device/subdir_rules.mk
 -include User/It/subdir_rules.mk
@@ -54,6 +58,7 @@ RMDIR := RMDIR /S/Q
 -include User/Sensor/subdir_rules.mk
 -include User/Status/subdir_rules.mk
 -include User/Tool/subdir_rules.mk
+-include User/Yuntai/subdir_rules.mk
 -include objects.mk
 
 ifneq ($(MAKECMDGOALS),clean)
@@ -164,8 +169,8 @@ Episode2.out: $(OBJS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "delay.o" "empty.o" "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" "lora.o" "uart.o" "User\Device\button.o" "User\Device\buzzer.o" "User\Device\device_test.o" "User\Device\led.o" "User\It\timer_it.o" "User\Motor\servo.o" "User\Motor\wheel.o" "User\Sensor\gw_analogue.o" "User\Sensor\gy901.o" "User\Status\Defect.o" "User\Status\status.o" "User\Tool\array.o" "User\Tool\pid.o" 
-	-$(RM) "delay.d" "empty.d" "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" "lora.d" "uart.d" "User\Device\button.d" "User\Device\buzzer.d" "User\Device\device_test.d" "User\Device\led.d" "User\It\timer_it.d" "User\Motor\servo.d" "User\Motor\wheel.d" "User\Sensor\gw_analogue.d" "User\Sensor\gy901.d" "User\Status\Defect.d" "User\Status\status.d" "User\Tool\array.d" "User\Tool\pid.d" 
+	-$(RM) "delay.o" "empty.o" "ti_msp_dl_config.o" "startup_mspm0g350x_ticlang.o" "lora.o" "uart.o" "User\Device\button.o" "User\Device\buzzer.o" "User\Device\device_test.o" "User\Device\led.o" "User\It\timer_it.o" "User\Motor\servo.o" "User\Motor\wheel.o" "User\Sensor\gw_analogue.o" "User\Sensor\gy901.o" "User\Status\Defect.o" "User\Status\status.o" "User\Tool\array.o" "User\Tool\pid.o" "User\Yuntai\Emm_v5.o" "User\Yuntai\datou.o" "User\Yuntai\yuntai.o" 
+	-$(RM) "delay.d" "empty.d" "ti_msp_dl_config.d" "startup_mspm0g350x_ticlang.d" "lora.d" "uart.d" "User\Device\button.d" "User\Device\buzzer.d" "User\Device\device_test.d" "User\Device\led.d" "User\It\timer_it.d" "User\Motor\servo.d" "User\Motor\wheel.d" "User\Sensor\gw_analogue.d" "User\Sensor\gy901.d" "User\Status\Defect.d" "User\Status\status.d" "User\Tool\array.d" "User\Tool\pid.d" "User\Yuntai\Emm_v5.d" "User\Yuntai\datou.d" "User\Yuntai\yuntai.d" 
 	-@echo ' '
 
 .PHONY: all clean dependents

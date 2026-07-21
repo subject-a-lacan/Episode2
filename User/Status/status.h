@@ -97,7 +97,6 @@ typedef struct STATE {
 
   MOTION_STATION motion;  //小车运动模式
   float initial_angle;
-  float cur_angle;
   float tar_angle;
 
   int16_t base_speed;  // 基础速度

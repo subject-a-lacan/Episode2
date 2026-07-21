@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include "User/Status/status.h"
+#include "lora.h"
 
 void UART_send_char(UART_Regs *uart, const uint8_t chr)
 {
@@ -63,6 +64,13 @@ static void parse_uart_pid_byte(UART_PID_RX *rx) {
       break;
 
     case 1:
+      if (rx->byte != 'a' && rx->byte != 'b' && rx->byte != 'c' && rx->byte != 'e'
+          && rx->byte != 'h' && rx->byte != 'm' && rx->byte != 'n' && rx->byte != 'o'
+          && rx->byte != 'p' && rx->byte != 'q' && rx->byte != 's' && rx->byte != 't'
+          && rx->byte != 'u' && rx->byte != 'w') {
+        rx->state = 0;
+        break;
+      }
       rx->cmd = rx->byte;
       rx->index = 0;
       rx->state = 2;
@@ -90,8 +98,10 @@ void VOFA_UART_1_TI3_INST_IRQHandler(void)
     switch (DL_UART_getPendingInterrupt(VOFA_UART_1_TI3_INST))
     {
     case DL_UART_IIDX_RX:
-        uart_pid_rx.byte = DL_UART_receiveData(VOFA_UART_1_TI3_INST);
-        parse_uart_pid_byte(&uart_pid_rx);
+        if (esp8266_ready) {
+            uart_pid_rx.byte = DL_UART_receiveData(VOFA_UART_1_TI3_INST);
+            parse_uart_pid_byte(&uart_pid_rx);
+        }
         break;
     default:
         reset_uart_pid_rx(&uart_pid_rx);  // 错误中断→重置解析器（等同 STM32 ErrorCallback）
@@ -104,8 +114,10 @@ void UART_4_TI_0_INST_IRQHandler(void)
     switch (DL_UART_getPendingInterrupt(UART_4_TI_0_INST))
     {
     case DL_UART_IIDX_RX:
-        uart_pid_rx.byte = DL_UART_receiveData(UART_4_TI_0_INST);
-        parse_uart_pid_byte(&uart_pid_rx);
+        if (esp8266_ready) {
+            uart_pid_rx.byte = DL_UART_receiveData(UART_4_TI_0_INST);
+            parse_uart_pid_byte(&uart_pid_rx);
+        }
         break;
     default:
         reset_uart_pid_rx(&uart_pid_rx);
@@ -142,6 +154,7 @@ void UART_PID_Tune(uint8_t cmd, float val, uint8_t has_val)
     case 'b': status.motor.wheel[0].wheel_pid.integral_max = val; return;
     case 'n': status.motor.wheel[3].wheel_pid.integral_max = val; return;
     case 'h': status.state.base_speed = (int16_t)val; return;
+    case 't': task_select(&status, (uint8_t)val); return;
     default: return;
   }
 }

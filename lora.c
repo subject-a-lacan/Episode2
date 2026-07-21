@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+uint8_t esp8266_ready = 0;
+
 static UART_Regs *get_uart_by_pcb(uint8_t uart_pcb)
 {
     switch (uart_pcb) {
@@ -52,4 +54,6 @@ void ESP8266_Init(char *ssid, char *pwd, char *ip, char *port, uint8_t uart_pcb)
     delay_ms(100);
     UART_send_bytes(uart, (uint8_t*)"AT+CIPSEND\r\n", 12);
     delay_ms(100);
+
+    esp8266_ready = 1;
 }

@@ -17,6 +17,9 @@
 "./User/Status/status.o"
 "./User/Tool/array.o"
 "./User/Tool/pid.o"
+"./User/Yuntai/Emm_v5.o"
+"./User/Yuntai/datou.o"
+"./User/Yuntai/yuntai.o"
 -l"./device_linker.cmd"
 -ldevice.cmd.genlibs
 -llibc.a

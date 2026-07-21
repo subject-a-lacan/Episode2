@@ -102,6 +102,12 @@ float Yaw(void)
     return stcAngle.Yaw;
 }
 
+void update_gyr(GYR *gyr)
+{
+    gyr->yaw    = stcAngle.Yaw;
+    gyr->gyro_z = stcGyro.wz;
+}
+
 /*
  * 兼容状态树旧接口
  */
@@ -121,7 +127,8 @@ float get_gyr_value(GYR *gyr, enum gyroscope key)
 
 void init_gyr(GYR *gyr)
 {
-    (void)gyr;
+    gyr->yaw    = 0.0f;
+    gyr->gyro_z = 0.0f;
     stcAngle.Yaw = 0.0f;
     stcGyro.wz   = 0.0f;
 }

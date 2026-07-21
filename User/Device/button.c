@@ -21,7 +21,7 @@ void server_button(BUTTON *button, BUTTON_STATION station) {
     if (station == BUTTON_UP) {
       if (status.task.task_running == 0) {
         uint8_t next = status.task.task_id + 1;
-        if (next > 4) next = 1;
+        if (next > 7) next = 1;
         status.task.requested_task_id = next;
         status.task.task_select_request = 1;
         status.device.buzzer.on = 1;

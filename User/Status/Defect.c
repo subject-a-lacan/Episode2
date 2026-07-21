@@ -54,7 +54,7 @@ void task_start(STATUS *status) {
   status->motor.wheel[0].trust = 0;
   status->motor.wheel[3].trust = 0;
 
-  status->state.initial_angle = status->state.cur_angle;
+  status->state.initial_angle = status->sensor.gy901.yaw;
 
   status->motor.wheel[0].tar_speed = 0;
   status->motor.wheel[3].tar_speed = 0;
@@ -91,11 +91,11 @@ void task_stop(STATUS *status) {
 }
 
 void task_select(STATUS *status, uint8_t id) {
-  if (id < TASK_BASIC_1 || id > TASK_ADV_2) {
+  if (id < TASK_BASIC_1 || id > TASK_ADV_4) {
     return;
   }
   status->task.task_id = id;
-  if (id == TASK_BASIC_1 || id == TASK_ADV_2) {
+  if (id == TASK_BASIC_1 || id == TASK_ADV_2 || id == TASK_BASIC_3 || id == TASK_ADV_4) {
     status->task.start_pose = START_AB;
   }
   update_task_led(status);
@@ -148,6 +148,18 @@ static void driver_task4(STATUS *status) {
   status->state.base_speed = 13;
 }
 
+static void driver_task5(STATUS *status) {
+  status->task.task_running = 1;
+}
+
+static void driver_task6(STATUS *status) {
+  status->task.task_running = 1;
+}
+
+static void driver_task7(STATUS *status) {
+  status->task.task_running = 1;
+}
+
 void update_task_led(STATUS *status) {
   // 二进制编码: 板载LED=bit2  LED1=bit1  LED2=bit0
   status->device.led_on_board.on = (status->task.task_id & 0x04) ? 1 : 0;
@@ -198,6 +210,15 @@ void update_task(STATUS *status) {
       break;
     case TASK_ADV_2:
       driver_task4(status);
+      break;
+    case TASK_BASIC_3:
+      driver_task5(status);
+      break;
+    case TASK_ADV_3:
+      driver_task6(status);
+      break;
+    case TASK_ADV_4:
+      driver_task7(status);
       break;
   }
 }

@@ -57,24 +57,24 @@ int main(void)
     while (1) {
         // 每 100ms 打印调试数据 → UART1 JustFloat
         // fmt: follow_in, follow_out, follow_target, tar0, cur0, trust0, tar3, cur3, trust3
-        PERIODIC_START(motor_dbg, 100)
-        {
-            float dbg[9] = {
-                (float)status.sensor.gw_analogue.diff,                     // 0: 循迹环 actual(偏差)
-                status.state.status_pid.follow_line_pid.out,                 // 1: 循迹环 output(差速修正)
-                0.0f,                                                       // 2: 循迹环 target(目标=0,在线上)
-                (float)status.motor.wheel[0].tar_speed,                    // 3: wheel0 目标速度
-                (float)status.motor.wheel[0].cur_speed,                    // 4: wheel0 当前速度
-                (float)status.motor.wheel[0].trust,                        // 5: wheel0 trust
-                (float)status.motor.wheel[3].tar_speed,                    // 6: wheel3 目标速度
-                (float)status.motor.wheel[3].cur_speed,                    // 7: wheel3 当前速度
-                (float)status.motor.wheel[3].trust,                        // 8: wheel3 trust
-            };
-            UART_send_justfloat(9, 1,
-                (double)dbg[0], (double)dbg[1], (double)dbg[2],
-                (double)dbg[3], (double)dbg[4], (double)dbg[5],
-                (double)dbg[6], (double)dbg[7], (double)dbg[8]);
-        }
-        PERIODIC_END
+        // PERIODIC_START(motor_dbg, 100)
+        // {
+        //     float dbg[9] = {
+        //         (float)status.sensor.gw_analogue.diff,                     // 0: 循迹环 actual(偏差)
+        //         status.state.status_pid.follow_line_pid.out,                 // 1: 循迹环 output(差速修正)
+        //         0.0f,                                                       // 2: 循迹环 target(目标=0,在线上)
+        //         (float)status.motor.wheel[0].tar_speed,                    // 3: wheel0 目标速度
+        //         (float)status.motor.wheel[0].cur_speed,                    // 4: wheel0 当前速度
+        //         (float)status.motor.wheel[0].trust,                        // 5: wheel0 trust
+        //         (float)status.motor.wheel[3].tar_speed,                    // 6: wheel3 目标速度
+        //         (float)status.motor.wheel[3].cur_speed,                    // 7: wheel3 当前速度
+        //         (float)status.motor.wheel[3].trust,                        // 8: wheel3 trust
+        //     };
+        //     UART_send_justfloat(9, 1,
+        //         (double)dbg[0], (double)dbg[1], (double)dbg[2],
+        //         (double)dbg[3], (double)dbg[4], (double)dbg[5],
+        //         (double)dbg[6], (double)dbg[7], (double)dbg[8]);
+        // }
+        // PERIODIC_END
     }
 }

@@ -9,7 +9,11 @@ typedef struct GYR {
   uint8_t device_addr;
   uint8_t data_start_addr;
   PID gy901_keep_angle_pid;
+  float yaw;    // Z轴角度, -180~180
+  float gyro_z; // Z轴角速度, °/s
 } GYR;
+
+void update_gyr(GYR *gyr);
 
 enum gyroscope {
   gyr_a_x = 0x34,

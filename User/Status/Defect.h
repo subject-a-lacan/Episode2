@@ -8,8 +8,11 @@ typedef struct STATUS STATUS;
 typedef enum TASK_ID {
   TASK_BASIC_1 = 1,
   TASK_BASIC_2 = 2,
-  TASK_ADV_1 = 3,
-  TASK_ADV_2 = 4,
+  TASK_ADV_1   = 3,
+  TASK_ADV_2   = 4,
+  TASK_BASIC_3 = 5,
+  TASK_ADV_3   = 6,
+  TASK_ADV_4   = 7,
 } TASK_ID;
 
 typedef enum START_POSE {

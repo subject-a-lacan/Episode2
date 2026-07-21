@@ -90,7 +90,7 @@ uart.o: ../uart.c ../uart.h \
  ../User/Tool/pid.h ../User/Sensor/gy901.h \
  ../User/Tool/pid.h \
  ../User/Sensor/gw_anagloge.h ../User/Tool/pid.h \
- ../User/Status/Defect.h
+ ../User/Status/Defect.h ../lora.h
 ../uart.h:
 ti_msp_dl_config.h:
 C:/TI/mspm0_sdk_2_10_00_04/source/ti/devices/msp/msp.h:
@@ -187,3 +187,4 @@ C:/TI/mspm0_sdk_2_10_00_04/source/ti/driverlib/m0p/dl_systick.h:
 ../User/Sensor/gw_anagloge.h:
 ../User/Tool/pid.h:
 ../User/Status/Defect.h:
+../lora.h:
