@@ -11,7 +11,7 @@ void TASK_INST_IRQHandler(void)
         sys_tick_ms++;
         status.state.time += status.state.T;
         if (status.state.time % 8 == 0) {
-            update_status(&status);
+            // update_status(&status);
         }
         break;
     default:

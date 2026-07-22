@@ -129,6 +129,15 @@ void driver_wheel(WHEEL *wheel) {
   return;
 }
 
+void driver_wheel_raw(WHEEL *wheel) {
+  set_wheel_dir(wheel, wheel->trust);
+  if (wheel->which == 1) {
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, ABS(wheel->trust), DL_TIMER_CC_2_INDEX);
+  } else {
+    DL_TimerA_setCaptureCompareValue(MOTOR_INST, ABS(wheel->trust), DL_TIMER_CC_1_INDEX);
+  }
+}
+
 /*
  * @brief 閸掓繂顫愰崠鏍枂鐎? * @param wheel 鏉烆喖鐡欑紒鎾寸€担鎾村瘹闁? * @param which 鏉烆喖鐡欑紓鏍у娇
  * @param dir 閺傜懓鎮? * @return 閺? */

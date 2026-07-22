@@ -25,6 +25,8 @@ typedef struct WHEEL {
 int16_t get_wheel_speed(WHEEL *wheel);
 // 驱动轮子 用于设置轮子的pwm占空比与方向设置引脚 放在status_driver()中
 void driver_wheel(WHEEL *wheel);
+// 直接按 trust 值输出 PWM 不跑 PID（前馈测量用）
+void driver_wheel_raw(WHEEL *wheel);
 // 初始化轮子 which传入轮子的编号 dir传入 1或-1 用于设置轮子正转时的方向 放在init_motor()中
 void init_wheel(WHEEL *wheel, uint8_t which, int8_t dir);
 
